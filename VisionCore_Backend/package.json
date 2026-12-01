@@ -1,0 +1,42 @@
+{
+  "name": "visioncore-lite-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VisionCore Lite — API de una sola clínica (Clean Architecture)",
+  "scripts": {
+    "dev": "ts-node-dev --respawn --transpile-only --require dotenv/config src/main.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node -r dotenv/config dist/main.js",
+    "test": "node --no-experimental-strip-types --require ts-node/register/transpile-only --test 'src/**/*.test.ts'",
+    "typecheck": "tsc --noEmit -p .",
+    "db:migrate": "prisma migrate deploy",
+    "db:generate": "prisma generate",
+    "seed": "ts-node-dev --transpile-only --require dotenv/config prisma/seed.ts",
+    "setup": "prisma migrate deploy && prisma generate && npm run seed"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.8.0",
+    "@prisma/client": "^7.8.0",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.5.2",
+    "helmet": "^8.2.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.20.0",
+    "zod": "^4.4.1"
+  },
+  "devDependencies": {
+    "@prisma/config": "^7.8.0",
+    "@types/bcrypt": "^6.0.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^25.6.0",
+    "@types/pg": "^8.20.0",
+    "prisma": "^7.8.0",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^6.0.3"
+  }
+}

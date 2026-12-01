@@ -1,0 +1,122 @@
+// VisionCore Lite — instalación de una sola clínica: cada tabla pertenece
+// implícitamente a la clínica configurada en CLINIC_NAME.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  OPTOMETRIST
+  RECEPTIONIST
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(RECEPTIONIST)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  consultations Consultation[]
+  appointments  Appointment[]  @relation("AppointmentPractitioner")
+}
+
+model Patient {
+  id         String    @id @default(uuid())
+  name       String
+  birthDate  DateTime? @db.Date
+  phone      String?
+  email      String?
+  notes      String?   @db.Text
+  // Baja lógica: el historial (consultas, citas) se conserva.
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  consultations Consultation[]
+  appointments  Appointment[]
+
+  @@index([name])
+}
+
+// Consulta optométrica: graduación de ambos ojos (OD = derecho, OI = izquierdo).
+model Consultation {
+  id                String    @id @default(uuid())
+  patientId         String
+  patient           Patient   @relation(fields: [patientId], references: [id])
+  doctorId          String?
+  doctor            User?     @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  date              DateTime  @default(now())
+  rightSphere       Float
+  rightCylinder     Float
+  rightAxis         Int
+  rightVisualAcuity String?
+  leftSphere        Float
+  leftCylinder      Float
+  leftAxis          Int
+  leftVisualAcuity  String?
+  addition          Float?
+  pupillaryDistance String?
+  diagnosis         String?   @db.Text
+  notes             String?   @db.Text
+  nextVisit         DateTime?
+  createdAt         DateTime  @default(now())
+
+  @@index([patientId, date])
+}
+
+model Appointment {
+  id             String            @id @default(uuid())
+  patientId      String
+  patient        Patient           @relation(fields: [patientId], references: [id])
+  practitionerId String?
+  practitioner   User?             @relation("AppointmentPractitioner", fields: [practitionerId], references: [id], onDelete: SetNull)
+  startsAt       DateTime
+  endsAt         DateTime
+  status         AppointmentStatus @default(SCHEDULED)
+  reason         String?
+  notes          String?           @db.Text
+  cancelReason   String?
+  cancelledAt    DateTime?
+  createdById    String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([startsAt])
+  @@index([practitionerId, startsAt])
+  @@index([patientId])
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+// Vínculo genérico entidad local ↔ registro en un sistema externo (Odoo).
+// Sin FK a propósito: el módulo de integración es dueño de esta tabla y los
+// módulos de dominio no saben que existe.
+model ExternalSyncLink {
+  id           String    @id @default(uuid())
+  provider     String // ODOO
+  entityType   String // APPOINTMENT | PATIENT
+  entityId     String
+  externalId   String?
+  status       String    @default("PENDING") // PENDING | SYNCED | FAILED
+  lastError    String?   @db.Text
+  attempts     Int       @default(0)
+  lastSyncedAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([provider, entityType, entityId])
+}

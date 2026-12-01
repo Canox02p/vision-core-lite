@@ -1,0 +1,23 @@
+# Base de datos local para desarrollo. Uso:
+#   docker compose up -d
+# Expone PostgreSQL en el puerto 5433 para no chocar con una instalación local.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: visioncore-lite-db
+    environment:
+      POSTGRES_USER: visioncore
+      POSTGRES_PASSWORD: visioncore
+      POSTGRES_DB: visioncore_lite
+    ports:
+      - "5433:5432"
+    volumes:
+      - visioncore-lite-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U visioncore -d visioncore_lite"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  visioncore-lite-data:

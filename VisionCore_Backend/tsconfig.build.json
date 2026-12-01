@@ -1,0 +1,7 @@
+{
+  // Build de producción: igual que tsconfig.json pero sin las pruebas, para
+  // que no terminen en dist/. tsconfig.json las sigue incluyendo (tsc --noEmit
+  // las revisa).
+  "extends": "./tsconfig.json",
+  "exclude": ["src/**/__tests__/**", "src/**/*.test.ts"]
+}
