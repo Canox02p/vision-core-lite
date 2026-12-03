@@ -24,9 +24,9 @@ export class JwtTokenService implements TokenService {
         try {
             const decoded = jwt.verify(token, this.secret, { algorithms: ['HS256'] });
             if (typeof decoded === 'string') return null;
-            const { sub, email, role } = decoded as jwt.JwtPayload & { email?: unknown; role?: unknown };
+            const { sub, email, role, exp } = decoded as jwt.JwtPayload & { email?: unknown; role?: unknown };
             if (typeof sub !== 'string' || typeof email !== 'string' || !isRole(role)) return null;
-            return { userId: sub, email, role };
+            return { userId: sub, email, role, ...(typeof exp === 'number' && { expiresAt: new Date(exp * 1000) }) };
         } catch {
             return null;
         }

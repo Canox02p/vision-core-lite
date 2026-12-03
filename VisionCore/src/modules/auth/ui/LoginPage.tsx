@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, Loader2, LogIn } from 'lucide-react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Eye, Loader2, LogIn, MessageCircleMore } from 'lucide-react';
 import { describeApiError } from '@/modules/shared/domain/api-error';
 import { FormAlert, FormField, inputClass } from '@/modules/shared/ui/form';
 import { useAuth } from '../application/AuthContext';
@@ -64,6 +64,10 @@ export function LoginPage() {
             Iniciar sesión
           </button>
         </form>
+
+        <Link to="/chat" className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-primary">
+          <MessageCircleMore size={16} aria-hidden="true" /> ¿Eres cliente? Escríbenos por chat
+        </Link>
 
         {import.meta.env.DEV && (
           <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 p-4 text-xs text-slate-500 dark:text-slate-400 space-y-2">

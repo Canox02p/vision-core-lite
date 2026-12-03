@@ -2,6 +2,8 @@ import { BusinessRuleError, ConflictError, NotFoundError } from '../../../shared
 import { isClinicalRole } from '../../../shared/domain/role';
 import type { Appointment } from '../domain/appointment';
 import type { PractitionerSummary } from './ports/practitioner-directory';
+import type { OpeningHours } from './ports/opening-hours';
+import type { TimeSlot } from '../domain/time-slot';
 
 /** Solo personal activo con perfil clínico (optometrista o admin) atiende citas. */
 export const assertEligiblePractitioner = (p: PractitionerSummary | null): PractitionerSummary => {
@@ -24,4 +26,10 @@ export const assertNoOverlap = (
     if (conflicts.some(a => a.patientId === patientId)) {
         throw new ConflictError('El paciente ya tiene una cita en ese horario', 'APPOINTMENT_PATIENT_BUSY');
     }
+};
+
+/** La cita debe caer dentro del horario de atención de la clínica. */
+export const assertWithinOpeningHours = async (hours: OpeningHours, slot: TimeSlot): Promise<void> => {
+    const reason = await hours.violation(slot.start, slot.end);
+    if (reason) throw new BusinessRuleError(reason, 'APPOINTMENT_OUTSIDE_BUSINESS_HOURS');
 };

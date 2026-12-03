@@ -3,7 +3,8 @@ import { es } from 'date-fns/locale';
 import type { Appointment } from './appointment';
 import { sortByStart } from './appointment';
 
-export type AgendaViewMode = 'day' | 'week';
+/** day/week = listas; calendar = cuadrícula semanal por horas. */
+export type AgendaViewMode = 'day' | 'week' | 'calendar';
 
 /** Rango [from, to) en hora LOCAL del navegador. */
 export interface DateRange {

@@ -50,6 +50,7 @@ describe('RecordConsultation / ListConsultations', () => {
             patients: { findActive: async id => (id === 'p1' ? { id, name: 'Ana' } : null) },
             clock: { now: () => NOW },
             ids: { next: () => 'c1' },
+            events: { publish: async () => {}, subscribe: () => {} },
         });
         return { saved, record, list: new ListConsultations({ readModel }) };
     };

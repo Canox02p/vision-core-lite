@@ -122,7 +122,7 @@ const patient = (id: string, name: string): PatientSummary => ({ id, name, phone
 const practitioner = (id: string, name: string, role: Role, active = true): PractitionerSummary => ({ id, name, role, active });
 
 /** Arma todos los casos de uso sobre fakes en memoria con un reloj fijo. */
-export const buildHarness = () => {
+export const buildHarness = (opts: { closedReason?: (start: Date) => string | null } = {}) => {
     const patients = new Map<string, PatientSummary>([
         [IDS.patientMain, patient(IDS.patientMain, 'Mariana Solís')],
         [IDS.patientOther, patient(IDS.patientOther, 'Joaquín Ferrer')],
@@ -144,10 +144,11 @@ export const buildHarness = () => {
     let seq = 0;
     const ids = { next: () => `appt-new-${++seq}` };
     const persist = { appointments, readModel: appointments, events };
+    const openingHours = { violation: async (start: Date) => opts.closedReason?.(start) ?? null };
     return {
         appointments, events,
-        schedule: new ScheduleAppointment({ ...persist, patients: patientDir, practitioners: practitionerDir, clock, ids }),
-        update: new UpdateAppointment({ ...persist, practitioners: practitionerDir, clock }),
+        schedule: new ScheduleAppointment({ ...persist, patients: patientDir, practitioners: practitionerDir, openingHours, clock, ids }),
+        update: new UpdateAppointment({ ...persist, practitioners: practitionerDir, openingHours, clock }),
         changeStatus: new ChangeAppointmentStatus({ ...persist, clock }),
         cancel: new CancelAppointment({ ...persist, clock }),
         get: new GetAppointment({ readModel: appointments }),

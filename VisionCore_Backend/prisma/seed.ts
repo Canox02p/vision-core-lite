@@ -9,6 +9,7 @@ import 'dotenv/config';
 import bcrypt from 'bcrypt';
 import { PrismaClient, type AppointmentStatus } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { addZonedDays, startOfZonedDay, zonedParts, zonedTimeToUtc } from '../src/shared/domain/zoned-time';
 
 if (process.env.NODE_ENV === 'production') {
     console.error('El seed borra todos los datos: no se ejecuta con NODE_ENV=production.');
@@ -18,6 +19,9 @@ if (process.env.NODE_ENV === 'production') {
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 
 export const DEMO_PASSWORD = 'VisionLite2026!';
+const TZ = process.env.CLINIC_TIMEZONE || 'America/Mexico_City';
+const WEEKDAY = { open: '09:00', close: '19:00' };
+const BUSINESS_HOURS = [null, WEEKDAY, WEEKDAY, WEEKDAY, WEEKDAY, WEEKDAY, { open: '09:00', close: '14:00' }];
 
 const PATIENTS = [
     ['Mariana Solís Prado', '1988-03-14'], ['Joaquín Ferrer Ibarra', '1975-11-02'], ['Lucía Andrade Meza', '2001-06-21'],
@@ -38,6 +42,11 @@ async function main() {
     await prisma.consultation.deleteMany();
     await prisma.patient.deleteMany();
     await prisma.user.deleteMany();
+    await prisma.clinicSettings.deleteMany();
+
+    await prisma.clinicSettings.create({
+        data: { id: 'default', name: process.env.CLINIC_NAME || 'Óptica Demo', timezone: TZ, defaultAppointmentMinutes: 30, businessHours: BUSINESS_HOURS },
+    });
 
     const password = await bcrypt.hash(DEMO_PASSWORD, 10);
     const [admin, optometrist] = await Promise.all([
@@ -69,23 +78,25 @@ async function main() {
                 rightSphere: quarter(-4, 1.5, i + 1), rightCylinder: quarter(-2, 0, i + 2), rightAxis: (i * 23) % 181, rightVisualAcuity: '20/25',
                 leftSphere: quarter(-4, 1.5, i + 3), leftCylinder: quarter(-2, 0, i + 4), leftAxis: (i * 41) % 181, leftVisualAcuity: '20/30',
                 addition: i % 3 === 0 ? 1.5 : null,
+                // Revisiones sugeridas: unas vencidas y otras por vencer, para
+                // que la lista de "Revisiones pendientes" tenga movimiento.
+                nextVisit: i % 3 === 2 ? null : new Date(Date.now() + (i % 3 === 0 ? -(i + 2) : i * 2 + 3) * 86_400_000),
                 pupillaryDistance: `${60 + (i % 6)} mm`,
                 diagnosis: pick(['Miopía leve', 'Astigmatismo', 'Presbicia', 'Hipermetropía'], i),
             },
         });
     }
 
+    // Citas en la hora LOCAL de la clínica y dentro de su horario de atención.
     let count = 0;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const todayStart = startOfZonedDay(new Date(), TZ);
     for (let offset = -3; offset <= 7; offset++) {
-        const day = new Date(today);
-        day.setDate(day.getDate() + offset);
-        if (day.getDay() === 0) continue; // domingo cerrado
-        for (const [slot, hour] of [9, 11, 16].entries()) {
+        const day = zonedParts(addZonedDays(todayStart, offset, TZ), TZ);
+        if (!BUSINESS_HOURS[day.weekday]) continue; // día cerrado
+        const hours = day.weekday === 6 ? [9, 11] : [9, 11, 16];
+        for (const [slot, hour] of hours.entries()) {
             if ((offset + slot) % 3 === 2) continue;
-            const startsAt = new Date(day);
-            startsAt.setHours(hour, 0, 0, 0);
+            const startsAt = zonedTimeToUtc(day.year, day.month, day.day, hour, 0, TZ);
             const status: AppointmentStatus = offset < 0
                 ? pick(['COMPLETED', 'COMPLETED', 'NO_SHOW', 'CANCELLED'] as const, count)
                 : pick(['SCHEDULED', 'CONFIRMED'] as const, count);

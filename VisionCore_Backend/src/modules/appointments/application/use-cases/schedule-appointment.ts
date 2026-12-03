@@ -7,8 +7,9 @@ import { Appointment } from '../../domain/appointment';
 import { DEFAULT_DURATION_MINUTES, TimeSlot } from '../../domain/time-slot';
 import type { PatientDirectory } from '../ports/patient-directory';
 import type { PractitionerDirectory } from '../ports/practitioner-directory';
+import type { OpeningHours } from '../ports/opening-hours';
 import type { AppointmentView } from '../appointment.dto';
-import { assertEligiblePractitioner, assertNoOverlap } from '../policies';
+import { assertEligiblePractitioner, assertNoOverlap, assertWithinOpeningHours } from '../policies';
 import { persistAndReport, type PersistDeps } from './shared';
 
 export interface ScheduleAppointmentInput {
@@ -26,6 +27,7 @@ export interface ScheduleAppointmentInput {
 export interface ScheduleAppointmentDeps extends PersistDeps {
     patients: PatientDirectory;
     practitioners: PractitionerDirectory;
+    openingHours: OpeningHours;
     clock: Clock;
     ids: IdGenerator;
 }
@@ -38,6 +40,8 @@ export class ScheduleAppointment implements UseCase<ScheduleAppointmentInput, Ap
         const slot = input.endsAt
             ? TimeSlot.create(input.startsAt, input.endsAt)
             : TimeSlot.fromDuration(input.startsAt, input.durationMinutes ?? DEFAULT_DURATION_MINUTES);
+
+        await assertWithinOpeningHours(this.deps.openingHours, slot);
 
         const patient = await this.deps.patients.findActiveById(input.patientId);
         if (!patient) throw new NotFoundError('Paciente no encontrado', 'PATIENT_NOT_FOUND');

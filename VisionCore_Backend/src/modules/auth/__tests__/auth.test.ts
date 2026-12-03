@@ -27,7 +27,9 @@ describe('Login', () => {
         const { login } = build([account()]);
         const session = await login.execute({ email: '  ANA@demo.test ', password: 'correcta' });
         assert.equal(session.user.role, 'OPTOMETRIST');
-        assert.deepEqual(new JwtTokenService(SECRET).verify(session.token), { userId: 'u1', email: 'ana@demo.test', role: 'OPTOMETRIST' });
+        const claims = new JwtTokenService(SECRET).verify(session.token);
+        assert.deepEqual({ ...claims, expiresAt: undefined }, { userId: 'u1', email: 'ana@demo.test', role: 'OPTOMETRIST', expiresAt: undefined });
+        assert.ok(claims!.expiresAt!.getTime() > Date.now());
     });
 
     it('mismo error para correo inexistente, contraseña mala o cuenta inactiva', async () => {

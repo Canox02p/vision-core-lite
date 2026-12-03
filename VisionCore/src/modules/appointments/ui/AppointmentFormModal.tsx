@@ -30,6 +30,9 @@ import { formatDuration } from '../domain/agenda-range';
 import { practitionerRoleLabel } from '../domain/appointment-status';
 import type { AppointmentRepository, PatientDirectory, PatientOption } from '../domain/appointment.repository';
 import { useEligiblePractitioners } from '../application/useEligiblePractitioners';
+import { useAgendaConfig } from '../application/AgendaConfigContext';
+import { useAppointmentCollaboration } from '../application/AppointmentCollaborationContext';
+import { describeHours, hoursViolation } from '../domain/business-hours';
 import { PatientPicker } from './PatientPicker';
 
 export interface AppointmentFormModalProps {
@@ -79,6 +82,17 @@ export function AppointmentFormModal({
     notes: `${uid}-notes`,
   };
   const isEdit = mode === 'edit' && !!appointment;
+  const config = useAgendaConfig();
+  const collaboration = useAppointmentCollaboration();
+  const editingId = isOpen && isEdit && appointment ? appointment.id : null;
+  const otherEditors = editingId ? collaboration.editorsOf(editingId) : [];
+
+  // Presencia: los demás ven que esta cita se está editando.
+  useEffect(() => {
+    if (!editingId) return;
+    collaboration.setEditing(editingId);
+    return () => collaboration.setEditing(null);
+  }, [editingId, collaboration.setEditing]);
 
   const [values, setValues] = useState<AppointmentFormValues>(() => emptyFormValues());
   const [patient, setPatient] = useState<PatientOption | null>(null);
@@ -97,7 +111,7 @@ export function AppointmentFormModal({
       setValues(formValuesFromAppointment(appointment));
       setPatient({ ...appointment.patient });
     } else {
-      setValues(emptyFormValues({ day: defaultDay, patientId: initialPatient?.id }));
+      setValues(emptyFormValues({ day: defaultDay, patientId: initialPatient?.id, durationMinutes: config.defaultDurationMinutes }));
       setPatient(initialPatient ?? null);
     }
     setErrors({});
@@ -188,6 +202,11 @@ export function AppointmentFormModal({
       icon={isEdit ? <CalendarClock size={20} /> : <CalendarPlus size={20} />}
     >
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+        {otherEditors.length > 0 && (
+          <p role="status" className="text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 rounded-xl px-4 py-2.5">
+            {otherEditors.join(', ')} {otherEditors.length === 1 ? 'también está' : 'también están'} editando esta cita. Al guardar, gana el último cambio.
+          </p>
+        )}
         <FormField label="Paciente" htmlFor={ids.patient} required error={errors.patientId}>
           <PatientPicker
             id={ids.patient}
@@ -259,6 +278,12 @@ export function AppointmentFormModal({
           {start && end && (
             <p className="text-[11px] text-slate-400 ml-1" aria-live="polite">
               De {format(start, 'HH:mm')} a {format(end, 'HH:mm')}
+              {!hoursViolation(start, end, config.businessHours) && describeHours(start, config.businessHours) && <> · {describeHours(start, config.businessHours)}</>}
+            </p>
+          )}
+          {start && end && hoursViolation(start, end, config.businessHours) && (
+            <p className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 ml-1" role="status">
+              {hoursViolation(start, end, config.businessHours)}
             </p>
           )}
         </FormField>

@@ -1,3 +1,4 @@
+import { useOnLiveSync } from '@/modules/shared/application/live-sync';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isAbortError, toApiError, type ActionResult, type ApiError } from '@/modules/shared/domain/api-error';
 import {
@@ -105,6 +106,9 @@ export function useAppointments(
     silentNext.current = !!options.silent;
     setReloadToken(t => t + 1);
   }, []);
+
+  // Otro usuario cambió la agenda: recarga sin parpadeo (sin skeleton).
+  useOnLiveSync('appointments', () => { if (enabled) reload({ silent: true }); });
 
   /** ¿La cita sigue perteneciendo a esta lista (rango + filtros)? */
   const matches = useMemo(() => {

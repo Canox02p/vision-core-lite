@@ -26,12 +26,15 @@ import { defaultAppointmentRepository } from '../infrastructure/http-appointment
 import { AppointmentCard } from './AppointmentCard';
 import { useAppointmentWorkflow } from './useAppointmentWorkflow';
 import { useNow } from './useNow';
+import { WeekCalendar } from './WeekCalendar';
+import { useAgendaConfig } from '../application/AgendaConfigContext';
 
 const VIEW_STORAGE_KEY = 'visioncore_agenda_view';
 
 const loadViewMode = (): AgendaViewMode => {
   try {
-    return localStorage.getItem(VIEW_STORAGE_KEY) === 'week' ? 'week' : 'day';
+    const saved = localStorage.getItem(VIEW_STORAGE_KEY);
+    return saved === 'week' || saved === 'calendar' ? saved : 'day';
   } catch {
     return 'day';
   }
@@ -48,6 +51,7 @@ const saveViewMode = (mode: AgendaViewMode) => {
 const VIEW_OPTIONS: { value: AgendaViewMode; label: string }[] = [
   { value: 'day', label: 'Día' },
   { value: 'week', label: 'Semana' },
+  { value: 'calendar', label: 'Calendario' },
 ];
 
 const SUMMARY: { label: string; statuses: AppointmentStatus[]; dot: string }[] = [
@@ -64,6 +68,8 @@ interface Props {
 export function AgendaView({ repository = defaultAppointmentRepository }: Props) {
   const reduceMotion = useReducedMotion();
   const now = useNow();
+  const config = useAgendaConfig();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const [mode, setMode] = useState<AgendaViewMode>(loadViewMode);
   const [anchor, setAnchor] = useState<Date>(() => startOfDay(new Date()));
@@ -189,6 +195,37 @@ export function AgendaView({ repository = defaultAppointmentRepository }: Props)
           >
             <RefreshCw size={13} aria-hidden="true" /> Reintentar
           </button>
+        </div>
+      );
+    }
+
+    // Calendario: la cuadrícula se muestra aunque no haya citas (sirve para agendar).
+    if (mode === 'calendar') {
+      const selected = agenda.appointments.find(a => a.id === selectedId) ?? null;
+      return (
+        <div className="space-y-4">
+          <WeekCalendar
+            days={daysInRange(range)}
+            appointments={agenda.appointments}
+            businessHours={config.businessHours}
+            now={now}
+            selectedId={selected?.id ?? null}
+            onSelect={a => setSelectedId(a.id)}
+            onCreateAt={start => workflow.openCreate(start)}
+          />
+          {selected && (
+            <section aria-label="Cita seleccionada" className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
+              <ul>
+                <AppointmentCard
+                  appointment={selected}
+                  now={now}
+                  showDate
+                  pending={agenda.pendingIds.has(selected.id)}
+                  onAction={workflow.handleAction}
+                />
+              </ul>
+            </section>
+          )}
         </div>
       );
     }

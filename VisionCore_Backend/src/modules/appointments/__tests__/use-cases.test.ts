@@ -120,3 +120,21 @@ describe('ListAppointments', () => {
         assert.deepEqual(list.map(a => a.id), ['in']);
     });
 });
+
+describe('Horario de atención', () => {
+    it('rechaza agendar fuera de horario con el motivo y sin efectos', async () => {
+        const h = buildHarness({ closedReason: () => 'La clínica no abre los domingo' });
+        await rejectsWith(h.schedule.execute({ ctx: recep, patientId: IDS.patientMain, startsAt: TOMORROW_10 }),
+            BusinessRuleError, 'APPOINTMENT_OUTSIDE_BUSINESS_HOURS');
+        assert.equal(h.appointments.saves.length, 0);
+    });
+
+    it('al reprogramar valida el nuevo horario; editar solo notas no lo revisa', async () => {
+        const h = buildHarness({ closedReason: start => (start.getTime() > TOMORROW_10.getTime() ? 'Fuera del horario de atención' : null) });
+        h.appointments.add(makeAppointment({ id: 'a1' }));
+        await rejectsWith(h.update.execute({ ctx: recep, id: 'a1', startsAt: plusMinutes(TOMORROW_10, 60) }),
+            BusinessRuleError, 'APPOINTMENT_OUTSIDE_BUSINESS_HOURS');
+        const view = await h.update.execute({ ctx: recep, id: 'a1', notes: 'Solo notas' });
+        assert.equal(view.notes, 'Solo notas');
+    });
+});

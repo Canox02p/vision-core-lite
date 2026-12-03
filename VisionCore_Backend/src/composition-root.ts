@@ -10,6 +10,12 @@ import { buildPatientsModule } from './modules/patients/patients.module';
 import { buildConsultationsModule } from './modules/consultations/consultations.module';
 import { buildAppointmentsModule } from './modules/appointments/appointments.module';
 import { buildOdooModule } from './modules/integrations/odoo/odoo.module';
+import { buildSettingsModule } from './modules/settings/settings.module';
+import { buildFollowUpsModule } from './modules/follow-ups/follow-ups.module';
+import { buildDashboardModule } from './modules/dashboard/dashboard.module';
+import type { GetClinicSettings } from './modules/settings/application/use-cases/settings-use-cases';
+import { buildRealtimeModule } from './modules/realtime/realtime.module';
+import { buildChatModule } from './modules/chat/chat.module';
 
 export interface AppModules {
     prisma: PrismaClient;
@@ -19,7 +25,14 @@ export interface AppModules {
         patients: Router;
         consultations: Router;
         appointments: Router;
+        settings: Router;
+        followUps: Router;
+        dashboard: Router;
+        chat: Router;
     };
+    clinicSettings: GetClinicSettings;
+    realtime: ReturnType<typeof buildRealtimeModule>;
+    chat: ReturnType<typeof buildChatModule>;
     odooEnabled: boolean;
 }
 
@@ -27,7 +40,8 @@ export interface AppModules {
  * Raíz de composición: el ÚNICO lugar que conoce las implementaciones
  * concretas. Crea las dependencias compartidas y las inyecta en cada módulo.
  * Todos reciben la MISMA instancia del bus, así Odoo escucha a la agenda sin
- * que la agenda sepa que Odoo existe.
+ * que la agenda sepa que Odoo existe. Del mismo modo, `settings.calendar`
+ * satisface los puertos de horario y zona horaria que define cada módulo.
  */
 export function buildModules(env: AppEnv): AppModules {
     const prisma = createPrismaClient(env.DATABASE_URL);
@@ -35,10 +49,26 @@ export function buildModules(env: AppEnv): AppModules {
     const clock = new SystemClock();
     const ids = new CryptoIdGenerator();
 
+    const settings = buildSettingsModule({ prisma, clock, eventBus, defaults: { name: env.CLINIC_NAME, timezone: env.CLINIC_TIMEZONE } });
     const auth = buildAuthModule({ prisma, jwtSecret: env.JWT_SECRET });
-    const patients = buildPatientsModule({ prisma, clock, ids });
-    const consultations = buildConsultationsModule({ prisma, clock, ids });
-    const appointments = buildAppointmentsModule({ prisma, eventBus, clock, ids });
+    const patients = buildPatientsModule({ prisma, clock, ids, eventBus });
+    const consultations = buildConsultationsModule({ prisma, clock, ids, eventBus });
+    const appointments = buildAppointmentsModule({ prisma, eventBus, clock, ids, openingHours: settings.calendar });
+    const followUps = buildFollowUpsModule({ prisma, clock, clinic: settings.calendar });
+    const dashboard = buildDashboardModule({ prisma, clock, clinic: settings.calendar, followUps: followUps.counter });
+    // Tiempo real: escucha el mismo bus que los demás módulos y valida sesiones
+    // con el mismo servicio de tokens que el login.
+    const realtime = buildRealtimeModule({
+        prisma, eventBus, clock, ids,
+        verifier: auth.tokens,
+    });
+    // Chat con clientes: página pública + bandeja del personal, con su propio namespace de Socket.IO.
+    const chat = buildChatModule({
+        prisma, eventBus, clock, ids,
+        jwtSecret: env.JWT_SECRET,
+        staffSessions: auth.tokens,
+        authenticateStaff: auth.authenticate,
+    });
     const odoo = buildOdooModule({
         prisma,
         eventBus,
@@ -56,7 +86,14 @@ export function buildModules(env: AppEnv): AppModules {
             patients: patients.router,
             consultations: consultations.router,
             appointments: appointments.router,
+            settings: settings.router,
+            followUps: followUps.router,
+            dashboard: dashboard.router,
+            chat: chat.router,
         },
+        clinicSettings: settings.getSettings,
+        realtime,
+        chat,
         odooEnabled: odoo.enabled,
     };
 }

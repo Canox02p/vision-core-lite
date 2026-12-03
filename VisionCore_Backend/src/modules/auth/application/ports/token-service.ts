@@ -4,6 +4,8 @@ export interface TokenClaims {
     userId: string;
     email: string;
     role: Role;
+    /** Vencimiento (lo llena verify; sirve p. ej. para cerrar un WebSocket a tiempo). */
+    expiresAt?: Date | undefined;
 }
 
 export interface IssuedToken {

@@ -10,3 +10,7 @@ export { AppointmentStatusBadge } from './ui/AppointmentStatusBadge';
 export { AppointmentCard } from './ui/AppointmentCard';
 export { PatientAppointmentsPanel } from './ui/PatientAppointmentsPanel';
 export { useAppointmentWorkflow } from './ui/useAppointmentWorkflow';
+export { WeekCalendar } from './ui/WeekCalendar';
+export { AgendaConfigProvider, useAgendaConfig, type AgendaConfig } from './application/AgendaConfigContext';
+export type { DayHours, WeeklyHours } from './domain/business-hours';
+export { AppointmentCollaborationProvider, useAppointmentCollaboration, type AppointmentCollaboration } from './application/AppointmentCollaborationContext';

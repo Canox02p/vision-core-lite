@@ -120,3 +120,66 @@ model ExternalSyncLink {
 
   @@unique([provider, entityType, entityId])
 }
+
+// Configuración de la clínica (una sola fila, id = "default"). Si no existe,
+// la app usa valores por defecto (CLINIC_NAME / CLINIC_TIMEZONE del .env).
+model ClinicSettings {
+  id                        String   @id @default("default")
+  name                      String
+  timezone                  String   @default("America/Mexico_City")
+  defaultAppointmentMinutes Int      @default(30)
+  // Siete posiciones (0 = domingo … 6 = sábado): { open: "HH:MM", close: "HH:MM" } o null si cierra.
+  businessHours             Json
+  updatedAt                 DateTime @updatedAt
+}
+
+// ── Chat con clientes ────────────────────────────────────────────────────────
+// Un cliente (sin cuenta) abre una conversación desde la página pública /chat
+// y el personal le responde desde la bandeja. Sin FK a Patient a propósito:
+// quien escribe puede no ser paciente todavía.
+
+enum ChatSender {
+  CUSTOMER
+  STAFF
+}
+
+model ChatConversation {
+  id                    String      @id @default(uuid())
+  customerName          String
+  customerPhone         String
+  customerEmail         String?
+  createdAt             DateTime    @default(now())
+  lastMessageAt         DateTime?
+  lastMessagePreview    String?
+  lastMessageSender     ChatSender?
+  lastCustomerMessageAt DateTime?
+  lastStaffMessageAt    DateTime?
+  // Recibos como "marcas de agua": todo mensaje del otro lado con
+  // createdAt <= X ya fue entregado / leído. Una fila, no una por mensaje.
+  customerDeliveredAt   DateTime?
+  customerReadAt        DateTime?
+  staffDeliveredAt      DateTime?
+  staffReadAt           DateTime?
+  customerLastSeenAt    DateTime?
+
+  messages ChatMessage[]
+
+  @@index([lastMessageAt])
+}
+
+model ChatMessage {
+  id             String           @id @default(uuid())
+  conversationId String
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         ChatSender
+  staffUserId    String?
+  // Nombre de quien respondió en ese momento (se conserva aunque cambie).
+  staffName      String?
+  body           String           @db.Text
+  // Id que genera el navegador: un reintento no duplica el mensaje.
+  clientId       String?
+  createdAt      DateTime         @default(now())
+
+  @@unique([conversationId, clientId])
+  @@index([conversationId, createdAt])
+}

@@ -54,16 +54,20 @@ function nextQuarterHour(now: Date): Date {
  * Valores iniciales para una cita nueva. Si el día sugerido es hoy (o pasado)
  * propone el siguiente cuarto de hora; en días futuros, las 9:00.
  */
-export function emptyFormValues(options: { day?: Date; patientId?: string; now?: Date } = {}): AppointmentFormValues {
+export function emptyFormValues(
+  options: { day?: Date; patientId?: string; now?: Date; durationMinutes?: number } = {},
+): AppointmentFormValues {
   const now = options.now ?? new Date();
   const today = startOfDay(now);
+  // Con hora explícita (clic en el calendario) se respeta tal cual si es futura.
+  const exact = options.day && (options.day.getHours() !== 0 || options.day.getMinutes() !== 0) && options.day > now ? options.day : null;
   const day = options.day && startOfDay(options.day) > today ? startOfDay(options.day) : null;
-  const start = day ? new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9, 0) : nextQuarterHour(now);
+  const start = exact ?? (day ? new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9, 0) : nextQuarterHour(now));
   return {
     patientId: options.patientId ?? '',
     date: format(start, 'yyyy-MM-dd'),
     time: format(start, 'HH:mm'),
-    durationMinutes: DEFAULT_DURATION_MINUTES,
+    durationMinutes: options.durationMinutes ?? DEFAULT_DURATION_MINUTES,
     practitionerId: '',
     reason: '',
     notes: '',

@@ -3,6 +3,7 @@ import type { PrismaClient } from '@prisma/client';
 import type { Clock } from '../../shared/application/ports/clock';
 import type { EventBus } from '../../shared/application/ports/event-bus';
 import type { IdGenerator } from '../../shared/application/ports/id-generator';
+import type { OpeningHours } from './application/ports/opening-hours';
 import {
     CancelAppointment,
     ChangeAppointmentStatus,
@@ -25,10 +26,12 @@ export interface AppointmentsModuleDeps {
     eventBus: EventBus;
     clock: Clock;
     ids: IdGenerator;
+    /** Horario de atención (lo provee la configuración de la clínica). */
+    openingHours: OpeningHours;
 }
 
 export function buildAppointmentsModule(deps: AppointmentsModuleDeps): { router: Router } {
-    const { prisma, eventBus, clock, ids } = deps;
+    const { prisma, eventBus, clock, ids, openingHours } = deps;
     const appointments = new PrismaAppointmentRepository(prisma);
     const readModel = new PrismaAppointmentReadModel(prisma);
     const patients = new PrismaPatientDirectory(prisma);
@@ -36,8 +39,8 @@ export function buildAppointmentsModule(deps: AppointmentsModuleDeps): { router:
     const persist: PersistDeps = { appointments, readModel, events: eventBus };
 
     const controller = new AppointmentController({
-        schedule: new ScheduleAppointment({ ...persist, patients, practitioners, clock, ids }),
-        update: new UpdateAppointment({ ...persist, practitioners, clock }),
+        schedule: new ScheduleAppointment({ ...persist, patients, practitioners, openingHours, clock, ids }),
+        update: new UpdateAppointment({ ...persist, practitioners, openingHours, clock }),
         changeStatus: new ChangeAppointmentStatus({ ...persist, clock }),
         cancel: new CancelAppointment({ ...persist, clock }),
         get: new GetAppointment({ readModel }),

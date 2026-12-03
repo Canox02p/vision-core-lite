@@ -1,6 +1,9 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, CheckCheck, UserX, Pencil, XCircle, Stethoscope, Loader2, MessageSquareText } from 'lucide-react';
+import { Check, CheckCheck, UserX, Pencil, XCircle, Stethoscope, Loader2, MessageSquareText, BellRing, PencilLine } from 'lucide-react';
+import { isSameDay } from 'date-fns';
+import { useToast } from '@/context/ToastContext';
+import { useAppointmentCollaboration } from '../application/AppointmentCollaborationContext';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isActiveStatus, type Appointment } from '../domain/appointment';
@@ -39,6 +42,20 @@ const TRANSITIONS: AppointmentAction[] = ['confirm', 'complete', 'no_show'];
 
 /** Fila de la agenda: horario, paciente, profesional, motivo, estado y acciones permitidas. */
 export function AppointmentCard({ appointment: a, now, onAction, pending, showPatient = true, showDate, extra }: Props) {
+  const collaboration = useAppointmentCollaboration();
+  const { toast } = useToast();
+  const [announcing, setAnnouncing] = useState(false);
+  const editors = collaboration.editorsOf(a.id);
+  const canAnnounce = collaboration.available
+    && (a.status === 'SCHEDULED' || a.status === 'CONFIRMED')
+    && isSameDay(new Date(a.startsAt), now);
+  const announce = async () => {
+    setAnnouncing(true);
+    const result = await collaboration.announceArrival(a.id);
+    setAnnouncing(false);
+    if (result.ok) toast.success(`Se avisó a consultorio que llegó ${a.patient.name}`);
+    else toast.error(result.message ?? 'No se pudo enviar el aviso');
+  };
   const meta = STATUS_META[a.status];
   const start = new Date(a.startsAt).getTime();
   const end = new Date(a.endsAt).getTime();
@@ -99,6 +116,12 @@ export function AppointmentCard({ appointment: a, now, onAction, pending, showPa
           </p>
         )}
 
+        {editors.length > 0 && (
+          <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1.5" role="status">
+            <PencilLine size={12} aria-hidden="true" /> {editors.join(', ')} {editors.length === 1 ? 'está' : 'están'} editando esta cita
+          </p>
+        )}
+
         {a.status === 'CANCELLED' && a.cancelReason && (
           <p className="text-xs text-slate-500 dark:text-slate-400 italic border-l-2 border-red-200 dark:border-red-900/50 pl-3">
             “{a.cancelReason}”
@@ -113,6 +136,18 @@ export function AppointmentCard({ appointment: a, now, onAction, pending, showPa
               <Loader2 size={16} className="animate-spin text-primary" aria-hidden="true" />
               <span className="sr-only">Procesando…</span>
             </span>
+          )}
+          {canAnnounce && (
+            <button
+              type="button"
+              onClick={() => void announce()}
+              disabled={announcing}
+              title="Avisar a consultorio que el paciente llegó"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-emerald-200 dark:border-emerald-800/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            >
+              {announcing ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <BellRing size={14} aria-hidden="true" />}
+              Llegó
+            </button>
           )}
           {transitions.map(({ action, enabled, reason }) => {
             const Icon = ACTION_ICONS[action];

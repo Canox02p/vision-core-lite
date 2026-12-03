@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useOnLiveSync } from '@/modules/shared/application/live-sync';
 import { toApiError, type ApiError } from '@/modules/shared/domain/api-error';
 import type { Consultation, ConsultationRepository } from '../domain/consultation';
 import { defaultConsultationRepository } from '../infrastructure/http-consultation.repository';
@@ -25,5 +26,6 @@ export function useConsultations(
   }, [patientId, enabled, version, repository]);
 
   const reload = useCallback(() => setVersion(v => v + 1), []);
+  useOnLiveSync('consultations', () => { if (enabled) reload(); });
   return { consultations, loading, error, reload };
 }

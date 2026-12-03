@@ -5,6 +5,8 @@ import type { RequestContext } from '../../../../shared/application/request-cont
 import type { UseCase } from '../../../../shared/application/use-case';
 import type { Clock } from '../../../../shared/application/ports/clock';
 import type { IdGenerator } from '../../../../shared/application/ports/id-generator';
+import type { EventBus } from '../../../../shared/application/ports/event-bus';
+import { ConsultationEventNames } from '../../domain/consultation-events';
 import { Consultation, type RecordConsultationProps } from '../../domain/consultation';
 import type { ConsultationRepository } from '../../domain/consultation.repository';
 import type { ConsultationReadModel } from '../ports/consultation-read-model';
@@ -24,6 +26,7 @@ export class RecordConsultation implements UseCase<RecordConsultationInput, Cons
         patients: ConsultationPatientLookup;
         clock: Clock;
         ids: IdGenerator;
+        events: EventBus;
     }) {}
 
     async execute({ ctx, ...input }: RecordConsultationInput): Promise<ConsultationView> {
@@ -31,11 +34,15 @@ export class RecordConsultation implements UseCase<RecordConsultationInput, Cons
         const patient = await this.deps.patients.findActive(input.patientId);
         if (!patient) throw new NotFoundError('Paciente no encontrado', 'PATIENT_NOT_FOUND');
 
-        const consultation = Consultation.record(
-            { ...input, id: this.deps.ids.next(), doctorId: ctx.actor.userId },
-            this.deps.clock.now(),
-        );
+        const now = this.deps.clock.now();
+        const consultation = Consultation.record({ ...input, id: this.deps.ids.next(), doctorId: ctx.actor.userId }, now);
         await this.deps.consultations.save(consultation);
+        await this.deps.events.publish([{
+            name: ConsultationEventNames.Recorded,
+            occurredAt: now,
+            actorId: ctx.actor.userId,
+            payload: { consultation: { id: consultation.id, patientId: patient.id, patientName: patient.name, doctorId: consultation.doctorId } },
+        }]);
 
         const view = await this.deps.readModel.getById(consultation.id);
         if (!view) throw new NotFoundError('Consulta no encontrada', 'CONSULTATION_NOT_FOUND');

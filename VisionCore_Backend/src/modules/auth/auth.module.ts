@@ -14,7 +14,7 @@ export interface AuthModuleDeps {
     jwtSecret: string;
 }
 
-export function buildAuthModule(deps: AuthModuleDeps): { router: Router; authenticate: RequestHandler } {
+export function buildAuthModule(deps: AuthModuleDeps): { router: Router; authenticate: RequestHandler; tokens: JwtTokenService } {
     const users = new PrismaUserAccountRepository(deps.prisma);
     const tokens = new JwtTokenService(deps.jwtSecret);
     const authenticate = createAuthenticate(tokens) as RequestHandler;
@@ -22,5 +22,5 @@ export function buildAuthModule(deps: AuthModuleDeps): { router: Router; authent
         login: new Login({ users, hasher: new BcryptPasswordHasher(), tokens }),
         getCurrentUser: new GetCurrentUser({ users }),
     });
-    return { router: createAuthRouter(controller, authenticate), authenticate };
+    return { router: createAuthRouter(controller, authenticate), authenticate, tokens };
 }

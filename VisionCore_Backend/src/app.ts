@@ -2,9 +2,10 @@ import express, { type Application } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import type { AppEnv } from './config/env';
+import { frontendOrigins, type AppEnv } from './config/env';
 import type { AppModules } from './composition-root';
 import { errorHandler } from './shared/http/error-handler';
+import { asyncHandler } from './shared/http/async-handler';
 
 /** Arma la aplicación Express con los módulos ya construidos. */
 export function createApp(env: AppEnv, modules: AppModules): Application {
@@ -12,19 +13,20 @@ export function createApp(env: AppEnv, modules: AppModules): Application {
 
     app.use(helmet());
     app.use(cors({
-        origin: env.FRONTEND_URL.split(',').map(o => o.trim()).filter(Boolean),
-        methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
+        origin: frontendOrigins(env),
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'OPTIONS'],
     }));
     app.use(express.json({ limit: '100kb' }));
 
     app.get('/api/health', (_req, res) => {
-        res.json({ status: 'success', data: { ok: true } });
+        res.json({ status: 'success', data: { ok: true, realtime: modules.realtime.hub.stats(), chat: modules.chat.hub.stats() } });
     });
 
     // Datos públicos de la instalación (nombre que muestra el login).
-    app.get('/api/clinic', (_req, res) => {
-        res.json({ status: 'success', data: { name: env.CLINIC_NAME, odooEnabled: modules.odooEnabled } });
-    });
+    app.get('/api/clinic', asyncHandler(async (_req, res) => {
+        const settings = await modules.clinicSettings.execute();
+        res.json({ status: 'success', data: { name: settings.name, odooEnabled: modules.odooEnabled } });
+    }));
 
     // Frena la fuerza bruta sobre el login.
     app.use('/api/auth/login', rateLimit({
@@ -40,6 +42,11 @@ export function createApp(env: AppEnv, modules: AppModules): Application {
     app.use('/api/patients', authenticate, routers.patients);
     app.use('/api/consultations', authenticate, routers.consultations);
     app.use('/api/appointments', authenticate, routers.appointments);
+    app.use('/api/settings', authenticate, routers.settings);
+    app.use('/api/follow-ups', authenticate, routers.followUps);
+    app.use('/api/dashboard', authenticate, routers.dashboard);
+    // El chat mezcla rutas públicas (cliente) y del personal: cada ruta trae su autenticación.
+    app.use('/api/chat', routers.chat);
 
     app.use('/api', (_req, res) => {
         res.status(404).json({ status: 'error', error: 'Ruta no encontrada', code: 'ROUTE_NOT_FOUND' });

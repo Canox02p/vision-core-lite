@@ -3,8 +3,9 @@ import type { RequestContext } from '../../../../shared/application/request-cont
 import type { Clock } from '../../../../shared/application/ports/clock';
 import { TimeSlot } from '../../domain/time-slot';
 import type { PractitionerDirectory } from '../ports/practitioner-directory';
+import type { OpeningHours } from '../ports/opening-hours';
 import type { AppointmentView } from '../appointment.dto';
-import { assertEligiblePractitioner, assertNoOverlap } from '../policies';
+import { assertEligiblePractitioner, assertNoOverlap, assertWithinOpeningHours } from '../policies';
 import { loadAppointment, persistAndReport, type PersistDeps } from './shared';
 
 export interface UpdateAppointmentInput {
@@ -21,7 +22,7 @@ export interface UpdateAppointmentInput {
 
 /** Reprograma (horario/profesional) y/o edita motivo y notas. */
 export class UpdateAppointment implements UseCase<UpdateAppointmentInput, AppointmentView> {
-    constructor(private readonly deps: PersistDeps & { practitioners: PractitionerDirectory; clock: Clock }) {}
+    constructor(private readonly deps: PersistDeps & { practitioners: PractitionerDirectory; openingHours: OpeningHours; clock: Clock }) {}
 
     async execute(input: UpdateAppointmentInput): Promise<AppointmentView> {
         const now = this.deps.clock.now();
@@ -37,6 +38,8 @@ export class UpdateAppointment implements UseCase<UpdateAppointmentInput, Appoin
                 ? TimeSlot.create(start, input.endsAt)
                 : TimeSlot.fromDuration(start, input.durationMinutes ?? appointment.slot.durationMinutes);
             const practitionerId = input.practitionerId === undefined ? appointment.practitionerId : input.practitionerId;
+
+            if (timeChanged) await assertWithinOpeningHours(this.deps.openingHours, slot);
 
             if (practitionerId && practitionerChanged) {
                 assertEligiblePractitioner(await this.deps.practitioners.findById(practitionerId));

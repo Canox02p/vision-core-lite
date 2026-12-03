@@ -15,6 +15,6 @@ export const createAuthenticate = (tokens: TokenService) =>
                 code: 'SESSION_INVALID',
             });
         }
-        req.session = claims;
+        req.session = { userId: claims.userId, email: claims.email, role: claims.role };
         next();
     };

@@ -20,7 +20,9 @@ const repo = () => {
     };
     return r;
 };
-const deps = () => ({ patients: repo(), clock: { now: () => NOW }, ids: { next: () => 'p1' } });
+const published: string[] = [];
+const events = { publish: async (list: readonly { name: string }[]) => { published.push(...list.map(e => e.name)); }, subscribe: () => {} };
+const deps = () => ({ patients: repo(), clock: { now: () => NOW }, ids: { next: () => 'p1' }, events });
 
 describe('Patient (dominio)', () => {
     it('normaliza nombre, correo y textos vacíos', () => {
@@ -57,6 +59,7 @@ describe('Casos de uso de pacientes', () => {
         assert.equal(view.birthDate, '2000-06-15');
         assert.equal(view.age, 26);
         assert.ok(dp.patients.rows.has('p1'));
+        assert.equal(published.at(-1), 'patient.registered');
     });
 
     it('actualiza solo los campos enviados', async () => {

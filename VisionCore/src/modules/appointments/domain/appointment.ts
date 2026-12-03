@@ -100,8 +100,8 @@ export const MAX_RANGE_DAYS = 93;
 export const DURATION_OPTIONS = [15, 30, 45, 60, 90] as const;
 export const DEFAULT_DURATION_MINUTES = 30;
 
-/** Códigos de traslape: se muestran dentro del formulario, no como toast. */
-export const APPOINTMENT_CONFLICT_CODES = ['APPOINTMENT_PRACTITIONER_BUSY', 'APPOINTMENT_PATIENT_BUSY'] as const;
+/** Traslapes y horario: se muestran dentro del formulario, no como toast. */
+export const APPOINTMENT_CONFLICT_CODES = ['APPOINTMENT_PRACTITIONER_BUSY', 'APPOINTMENT_PATIENT_BUSY', 'APPOINTMENT_OUTSIDE_BUSINESS_HOURS'] as const;
 
 export const isConflictCode = (code: string): boolean =>
   (APPOINTMENT_CONFLICT_CODES as readonly string[]).includes(code);

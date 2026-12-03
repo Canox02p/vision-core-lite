@@ -35,6 +35,8 @@ export class HttpClient {
     private readonly baseUrl: string = API_URL,
     private readonly getToken: () => string | null = () => localStorage.getItem(TOKEN_KEY),
     private readonly getExtraHeaders: () => Record<string, string> = () => ({}),
+    /** Qué hacer ante un 401 con token. Por defecto cierra la sesión del personal. */
+    private readonly onUnauthorized: () => void = () => window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT)),
   ) {}
 
   get<T>(path: string, options: Omit<RequestOptions, 'body'> = {}): Promise<T> {
@@ -88,7 +90,7 @@ export class HttpClient {
     }
 
     // Sesión vencida o inválida: la app cierra sesión y vuelve al login.
-    if (response.status === 401 && token) window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    if (response.status === 401 && token) this.onUnauthorized();
 
     const raw = await readJson(response);
     if (raw === INVALID_JSON && response.ok) {
