@@ -1,4 +1,4 @@
-# Contratos de la API: página pública y catálogo
+# Contratos de la API: página pública y catálogo bien
 
 Este documento describe los endpoints que agregó la página pública (`/`) y la
 sección **Catálogo** del panel. El resto de la API está en el
