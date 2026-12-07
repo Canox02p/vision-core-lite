@@ -50,6 +50,21 @@ npm run dev                   # http://localhost:3000
   página pública; también se llega con doble clic o pulsación larga sobre el
   logotipo del pie de página).
 
+### Abrir desde el celular (misma red)
+
+1. Averigua la IP del equipo en la red local (p. ej. `ip -4 addr` en Linux).
+2. En `VisionCore/.env` deja comentada `VITE_API_URL`: así la web usa la misma
+   IP con la que se abrió.
+3. En `VisionCore_Backend/.env` agrega esa IP a `FRONTEND_URL`, p. ej.
+   `FRONTEND_URL="http://localhost:3000,http://192.168.1.50:3000"`, y reinicia la API.
+4. Si el equipo tiene firewall, abre los puertos 3000 y 4000 solo para la red
+   local, p. ej. con ufw:
+   `sudo ufw allow from 192.168.1.0/24 to any port 3000,4000 proto tcp`.
+5. En el celular abre `http://<IP del equipo>:3000`.
+
+Algunas redes (escuelas, oficinas) aíslan a los dispositivos entre sí; si no
+abre, prueba con el hotspot del celular o con otra red.
+
 ### Cuentas de demostración
 
 Las crea `npm run seed`, junto con 19 artículos ficticios del catálogo (uno
