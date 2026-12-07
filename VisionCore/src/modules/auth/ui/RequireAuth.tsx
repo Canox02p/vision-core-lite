@@ -17,7 +17,8 @@ export function RequireAuth({ children, roles }: { children: ReactNode; roles?: 
       </div>
     );
   }
-  if (status === 'anonymous' || !user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  // Sin sesión: al acceso del personal (recuerda a dónde iba para volver después de entrar).
+  if (status === 'anonymous' || !user) return <Navigate to="/acceso" replace state={{ from: location.pathname }} />;
   if (roles && !roles.includes(user.role)) return <Navigate to="/app" replace />;
   return <>{children}</>;
 }

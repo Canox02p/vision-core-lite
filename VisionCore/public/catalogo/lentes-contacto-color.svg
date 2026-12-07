@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360" role="img" aria-label="Lentes de contacto de color">
+  <title>Lentes de contacto de color</title>
+  <defs><radialGradient id="bg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1f4f8"/><stop offset="1" stop-color="#e3e8ef"/></radialGradient><radialGradient id="cup" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#d7e9f3" stop-opacity=".85"/></radialGradient></defs>
+  <rect width="480" height="360" fill="url(#bg)"/>
+  <ellipse cx="240" cy="272" rx="176" ry="13" fill="#0f172a" opacity=".07"/>
+     
+     <g transform="translate(140 176)">
+       <ellipse rx="66" ry="58" fill="url(#cup)" stroke="#9cc7de" stroke-width="2.5"/>
+       <circle r="38" fill="#2f7fd1"/>
+       <g stroke="#1c4f8a" stroke-width="2.5" opacity=".7"><path d="M 16.0 0.0 L 36.0 0.0"/><path d="M 14.8 6.1 L 33.3 13.8"/><path d="M 11.3 11.3 L 25.5 25.5"/><path d="M 6.1 14.8 L 13.8 33.3"/><path d="M 0.0 16.0 L 0.0 36.0"/><path d="M -6.1 14.8 L -13.8 33.3"/><path d="M -11.3 11.3 L -25.5 25.5"/><path d="M -14.8 6.1 L -33.3 13.8"/><path d="M -16.0 0.0 L -36.0 0.0"/><path d="M -14.8 -6.1 L -33.3 -13.8"/><path d="M -11.3 -11.3 L -25.5 -25.5"/><path d="M -6.1 -14.8 L -13.8 -33.3"/><path d="M -0.0 -16.0 L -0.0 -36.0"/><path d="M 6.1 -14.8 L 13.8 -33.3"/><path d="M 11.3 -11.3 L 25.5 -25.5"/><path d="M 14.8 -6.1 L 33.3 -13.8"/></g>
+       <circle r="16" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="2"/>
+       <path d="M -34 -28 Q -14 -44 10 -42" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+     </g>
+     <g transform="translate(240 176)">
+       <ellipse rx="66" ry="58" fill="url(#cup)" stroke="#9cc7de" stroke-width="2.5"/>
+       <circle r="38" fill="#3f9c6b"/>
+       <g stroke="#245c3f" stroke-width="2.5" opacity=".7"><path d="M 16.0 0.0 L 36.0 0.0"/><path d="M 14.8 6.1 L 33.3 13.8"/><path d="M 11.3 11.3 L 25.5 25.5"/><path d="M 6.1 14.8 L 13.8 33.3"/><path d="M 0.0 16.0 L 0.0 36.0"/><path d="M -6.1 14.8 L -13.8 33.3"/><path d="M -11.3 11.3 L -25.5 25.5"/><path d="M -14.8 6.1 L -33.3 13.8"/><path d="M -16.0 0.0 L -36.0 0.0"/><path d="M -14.8 -6.1 L -33.3 -13.8"/><path d="M -11.3 -11.3 L -25.5 -25.5"/><path d="M -6.1 -14.8 L -13.8 -33.3"/><path d="M -0.0 -16.0 L -0.0 -36.0"/><path d="M 6.1 -14.8 L 13.8 -33.3"/><path d="M 11.3 -11.3 L 25.5 -25.5"/><path d="M 14.8 -6.1 L 33.3 -13.8"/></g>
+       <circle r="16" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="2"/>
+       <path d="M -34 -28 Q -14 -44 10 -42" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+     </g>
+     <g transform="translate(340 176)">
+       <ellipse rx="66" ry="58" fill="url(#cup)" stroke="#9cc7de" stroke-width="2.5"/>
+       <circle r="38" fill="#b98236"/>
+       <g stroke="#6f4a1a" stroke-width="2.5" opacity=".7"><path d="M 16.0 0.0 L 36.0 0.0"/><path d="M 14.8 6.1 L 33.3 13.8"/><path d="M 11.3 11.3 L 25.5 25.5"/><path d="M 6.1 14.8 L 13.8 33.3"/><path d="M 0.0 16.0 L 0.0 36.0"/><path d="M -6.1 14.8 L -13.8 33.3"/><path d="M -11.3 11.3 L -25.5 25.5"/><path d="M -14.8 6.1 L -33.3 13.8"/><path d="M -16.0 0.0 L -36.0 0.0"/><path d="M -14.8 -6.1 L -33.3 -13.8"/><path d="M -11.3 -11.3 L -25.5 -25.5"/><path d="M -6.1 -14.8 L -13.8 -33.3"/><path d="M -0.0 -16.0 L -0.0 -36.0"/><path d="M 6.1 -14.8 L 13.8 -33.3"/><path d="M 11.3 -11.3 L 25.5 -25.5"/><path d="M 14.8 -6.1 L 33.3 -13.8"/></g>
+       <circle r="16" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="2"/>
+       <path d="M -34 -28 Q -14 -44 10 -42" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+     </g>
+</svg>

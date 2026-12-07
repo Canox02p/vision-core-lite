@@ -6,7 +6,7 @@ servidor atiende dos *namespaces* aislados entre sí:
 | Namespace | Quién se conecta | Para qué |
 |---|---|---|
 | `/realtime` | Personal de la clínica | Cambios en vivo (agenda, pacientes, consultas, configuración), presencia, "editando esta cita" e intercomunicador "Llegó" / "Que pase". |
-| `/chat` | Clientes (página pública `/chat`) y personal (bandeja **Mensajes**) | Chat en tiempo real: mensajes al instante, "escribiendo…", en línea / última vez y palomitas ✓ ✓✓ ✓✓ azul. |
+| `/chat` | Clientes (chat flotante de la página pública `/` y página `/chat`) y personal (bandeja **Mensajes**) | Chat en tiempo real: mensajes al instante, "escribiendo…", en línea / última vez y palomitas ✓ ✓✓ ✓✓ azul. |
 
 En el navegador, Socket.IO **multiplexa** ambos namespaces sobre una sola
 conexión física. El servidor se encarga de la reconexión automática (con
@@ -18,10 +18,11 @@ las confirmaciones (*acks*).
 | Escenario | Dirección | Dónde se ve |
 |---|---|---|
 | Recepción agenda una cita y la agenda del optometrista se actualiza sola, con el aviso "Carla agendó una cita…" | servidor → todos | Agenda, Inicio, Revisiones |
+| Un visitante pide cita desde la página pública y la agenda se actualiza con el aviso "Nueva cita solicitada desde la web…" | servidor → todos | Agenda, Inicio, Pacientes |
 | Cada usuario ve quién está conectado y en qué pantalla | cliente → servidor → todos | Menú lateral y monitor |
 | Dos personas abren la misma cita y ambas ven "X también está editando esta cita" | cliente → servidor → todos | Formulario y tarjeta de cita |
 | Recepción pulsa **Llegó**, el consultorio recibe el aviso y responde **Que pase** (con ack) | cliente ↔ servidor ↔ cliente | Avisos flotantes |
-| Un cliente pregunta precios en `/chat` y la clínica responde desde **Mensajes** | cliente ↔ servidor ↔ personal | `/chat` y `/app/mensajes` |
+| Un cliente pregunta precios en el chat flotante de `/` (o en `/chat`) y la clínica responde desde **Mensajes** | cliente ↔ servidor ↔ personal | `/`, `/chat` y `/app/mensajes` |
 | "Carla está escribiendo…", "En línea" / "Últ. vez hace 5 min" | ambos | `/chat` y `/app/mensajes` |
 | Palomitas: ✓ guardado · ✓✓ entregado · ✓✓ azul leído | ambos | Cada mensaje propio |
 | Ping manual y bitácora de cada mensaje enviado (↑) y recibido (↓) | ambos | `/app/tiempo-real` |
@@ -30,16 +31,20 @@ las confirmaciones (*acks*).
 
 **Opción A: navegador.**
 1. Levanta el proyecto como indica el README.
-2. **Personal:** abre `http://localhost:3000` y entra como
+2. **Personal:** abre `http://localhost:3000/acceso` y entra como
    `recepcion@visioncore-lite.test` (contraseña `VisionLite2026!`). Abre
    **Mensajes**.
-3. **Cliente:** en una ventana de incógnito abre `http://localhost:3000/chat`,
-   escribe un nombre y un teléfono y pregunta algo.
+3. **Cliente:** en una ventana de incógnito abre `http://localhost:3000/`, pulsa
+   el botón flotante del chat (o abre `/chat`), escribe un nombre y un teléfono
+   y pregunta algo.
 4. Escribe de un lado y observa el otro: el mensaje aparece al instante, se ve
    "escribiendo…" y las palomitas pasan a ✓✓ cuando llegan y a azul cuando se
    leen.
 5. Para la agenda, entra con `optometrista@visioncore-lite.test` en otra
    ventana y agenda, cancela o pulsa **Llegó**.
+6. Para la agenda pública, en la ventana de incógnito pulsa **Agendar cita**,
+   elige un horario y envía: la cita aparece al instante en la agenda del
+   personal.
 
 **Opción B: demo en consola.** Con la API corriendo:
 
@@ -191,7 +196,37 @@ sequenceDiagram
   S-->>C: chat.receipts (✓✓ azul)
 ```
 
-## 6. Seguridad y robustez
+### Chat flotante de la página pública
+
+El widget de `/` **no tiene protocolo propio**: usa el mismo hook
+(`useCustomerChat`), el mismo token de cliente (`localStorage`) y el mismo
+namespace `/chat` que la página `/chat`, así que es la misma conversación en
+ambos lugares. La única diferencia es que el hook recibe si el hilo está a la
+vista (`viewing`):
+
+- **Panel abierto:** se comporta igual que `/chat` ("leído" con la ventana
+  enfocada y el último mensaje a la vista).
+- **Panel cerrado:** los mensajes que llegan se confirman con ack (✓✓
+  entregado) pero **no** se marcan como leídos. El botón muestra cuántos
+  mensajes de la clínica son posteriores a `customerReadAt` y una vista previa
+  del último.
+
+## 6. Eventos sin actor (página pública)
+
+La agenda pública reutiliza los eventos de dominio que ya existían; no hay
+eventos nuevos de Socket.IO. Cuando la acción la hizo un visitante (sin
+cuenta), el evento llega con `actor: null` y el frontend lo anuncia distinto:
+
+| Evento (`event.name`) | Canal | `actor` | Aviso en el panel |
+|---|---|---|---|
+| `appointment.scheduled` | `agenda` | `null` | "Nueva cita solicitada desde la web: Paciente · fecha" |
+| `patient.registered` | `patients` | `null` | "Nuevo paciente registrado desde la web: Paciente" (solo si la solicitud creó un expediente) |
+
+Como cualquier otro evento, solo viajan ids y nombres; el detalle se pide por
+REST con los permisos de cada quien. Contratos de los endpoints en
+[`API.md`](API.md).
+
+## 7. Seguridad y robustez
 
 - **Autenticación en el handshake** (`auth.token`). Una sesión inválida o una
   cuenta desactivada recibe `connect_error` con `data.code = 'SESSION_INVALID'`
@@ -208,7 +243,8 @@ sequenceDiagram
   - `consultations` es solo para personal clínico.
   - "Que pase" solo lo envía el consultorio.
 - **Límite en REST:** 10 conversaciones nuevas cada 15 minutos y 30 mensajes
-  por minuto, ambos por IP.
+  por minuto, ambos por IP. La agenda pública: 60 consultas de horarios por
+  minuto y 5 solicitudes de cita por hora, por IP.
 - **Cliente:**
   - Reconexión automática de Socket.IO.
   - Al reconectar se vuelve a suscribir, reenvía la presencia y recarga los
@@ -216,7 +252,7 @@ sequenceDiagram
   - El socket del personal se cierra en `pagehide`, para que la presencia se
     limpie al instante en los demás.
 
-## 7. Despliegue
+## 8. Despliegue
 
 Socket.IO necesita conexiones persistentes:
 - **Sí funciona** en Render, Railway, Fly.io o una VM.

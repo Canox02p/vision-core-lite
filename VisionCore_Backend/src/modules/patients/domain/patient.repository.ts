@@ -10,5 +10,10 @@ export interface PatientListCriteria {
 export interface PatientRepository {
     findById(id: string): Promise<Patient | null>;
     list(criteria: PatientListCriteria): Promise<Patient[]>;
+    /**
+     * Pacientes ACTIVOS cuyo teléfono, contando solo dígitos, termina en
+     * `lastDigits` (así "55-1234-5678" y "+52 55 1234 5678" coinciden).
+     */
+    findActiveByPhoneDigits(lastDigits: string, limit: number): Promise<Patient[]>;
     save(patient: Patient): Promise<void>;
 }

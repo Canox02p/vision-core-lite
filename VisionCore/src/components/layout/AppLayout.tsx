@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
-import { BellRing, CalendarDays, Eye, LayoutDashboard, LogOut, MessagesSquare, Moon, Radio, Settings, Stethoscope, Sun, Users } from 'lucide-react';
+import { BellRing, CalendarDays, Eye, Glasses, LayoutDashboard, LogOut, MessagesSquare, Moon, Radio, Settings, Stethoscope, Sun, Users } from 'lucide-react';
 import { ConnectionPanel } from '@/components/realtime/ConnectionPanel';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/context/ThemeContext';
@@ -18,6 +18,8 @@ const NAV: NavItem[] = [
   { to: '/app/agenda', label: 'Agenda', icon: CalendarDays, end: false, visible: ALL },
   { to: '/app/revisiones', label: 'Revisiones', icon: BellRing, end: false, visible: ALL },
   { to: '/app/mensajes', label: 'Mensajes', icon: MessagesSquare, end: false, visible: ALL, badge: 'chat' },
+  // Todo el personal consulta el catálogo; solo el administrador lo modifica (lo decide el backend).
+  { to: '/app/catalogo', label: 'Catálogo', icon: Glasses, end: false, visible: ALL },
   { to: '/app/consultas', label: 'Consultas', icon: Stethoscope, end: false, visible: isClinical },
   { to: '/app/tiempo-real', label: 'Tiempo real', icon: Radio, end: false, visible: ALL },
   { to: '/app/configuracion', label: 'Configuración', icon: Settings, end: false, visible: role => role === 'ADMIN' },

@@ -9,3 +9,6 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Herramientas locales (copias de trabajo de agentes, configuración del editor)
+.claude/

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360" role="img" aria-label="Mica con filtro de luz azul">
+  <title>Mica con filtro de luz azul</title>
+  <defs><radialGradient id="bg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1f4f8"/><stop offset="1" stop-color="#e3e8ef"/></radialGradient><linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0" stop-opacity=".9"/><stop offset="1" stop-color="#fde7b8" stop-opacity=".7"/></linearGradient></defs>
+  <rect width="480" height="360" fill="url(#bg)"/>
+  <ellipse cx="240" cy="282" rx="176" ry="13" fill="#0f172a" opacity=".07"/>
+     <g stroke="#3b82f6" stroke-width="6" stroke-linecap="round"><path d="M 40 110 L 150 140" opacity=".9"/><path d="M 34 168 L 142 168" opacity=".9"/><path d="M 40 226 L 150 196" opacity=".9"/></g>
+     <circle cx="240" cy="168" r="100" fill="url(#lens)"/>
+  <circle cx="240" cy="168" r="100" fill="none" stroke="#b6c4d4" stroke-width="3"/>
+  <circle cx="240" cy="168" r="96" fill="none" stroke="#ffffff" stroke-opacity=".9" stroke-width="2"/>
+  <path d="M 178 112 Q 210 88 252 92" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="10" stroke-linecap="round"/>
+     <g stroke="#93c5fd" stroke-width="5" stroke-linecap="round" opacity=".45"><path d="M 350 140 L 400 128"/><path d="M 352 168 L 404 168"/><path d="M 350 196 L 400 208"/></g>
+</svg>

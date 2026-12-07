@@ -14,3 +14,6 @@ export { WeekCalendar } from './ui/WeekCalendar';
 export { AgendaConfigProvider, useAgendaConfig, type AgendaConfig } from './application/AgendaConfigContext';
 export type { DayHours, WeeklyHours } from './domain/business-hours';
 export { AppointmentCollaborationProvider, useAppointmentCollaboration, type AppointmentCollaboration } from './application/AppointmentCollaborationContext';
+// Agenda pública (sin sesión): horarios libres y solicitud de cita desde la página.
+export { BookingModal } from './ui/BookingModal';
+export type { PublicAvailability, PublicAppointmentConfirmation } from './domain/public-booking';

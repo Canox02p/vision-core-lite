@@ -36,8 +36,16 @@ export interface CustomerChat {
 
 const sessionGone = (err: ApiError) => err.status === 401 || err.code === 'CHAT_CONVERSATION_NOT_FOUND';
 
-/** Chat del lado del cliente (página pública, sin cuenta). */
-export function useCustomerChat(): CustomerChat {
+export interface CustomerChatOptions {
+  /**
+   * ¿El hilo está a la vista? En la página /chat siempre; en el widget flotante
+   * solo con el panel abierto. Cerrado, lo que llega queda "entregado", no "leído".
+   */
+  viewing?: boolean;
+}
+
+/** Chat del lado del cliente (página pública /chat y widget de la página principal, sin cuenta). */
+export function useCustomerChat({ viewing = true }: CustomerChatOptions = {}): CustomerChat {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem(CHAT_TOKEN_KEY));
   const [phase, setPhase] = useState<CustomerChatPhase>(() => (localStorage.getItem(CHAT_TOKEN_KEY) ? 'loading' : 'needs-session'));
   const [status, setStatus] = useState<ChatSocketStatus>('idle');
@@ -150,7 +158,7 @@ export function useCustomerChat(): CustomerChat {
     if (status !== 'online') return;
     const latest = lastFrom(messages, 'STAFF');
     if (!latest) return;
-    const state = attentive && atBottom ? 'read' : 'delivered';
+    const state = viewing && attentive && atBottom ? 'read' : 'delivered';
     if (state === 'delivered') {
       const newest = [...messages].reverse().find(m => m.sender === 'STAFF' && !m.local);
       if (newest && liveIds.current.has(newest.id)) return;
@@ -160,7 +168,7 @@ export function useCustomerChat(): CustomerChat {
     if (lastMark.current?.state === state && lastMark.current.upTo === latest) return;
     lastMark.current = { state, upTo: latest };
     socketRef.current?.send({ type: 'chat.mark', state, upTo: latest });
-  }, [messages, receipts, attentive, atBottom, status]);
+  }, [messages, receipts, attentive, atBottom, status, viewing]);
 
   // Título de la pestaña con lo que llegó mientras no miraba.
   useEffect(() => {

@@ -133,6 +133,38 @@ model ClinicSettings {
   updatedAt                 DateTime @updatedAt
 }
 
+// ── Catálogo ligero (página pública) ─────────────────────────────────────────
+// Armazones, lentes de sol, micas y lentes de contacto que la clínica muestra
+// en su página. Desactivar un artículo lo oculta sin borrarlo.
+
+enum CatalogCategory {
+  FRAME
+  SUNGLASSES
+  LENS
+  CONTACT_LENS
+}
+
+model CatalogItem {
+  id          String          @id @default(uuid())
+  name        String
+  category    CatalogCategory
+  brand       String?
+  colors      String[]
+  // Precio en centavos de peso (MXN) para no arrastrar errores de punto flotante.
+  priceCents  Int
+  description String?         @db.Text
+  // URL absoluta (https://…) o ruta del sitio (/catalogo/aviador-dorado.svg).
+  imageUrl    String?
+  // En existencia (false = bajo pedido).
+  inStock     Boolean         @default(true)
+  // Publicado en la página pública.
+  active      Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([active, category])
+}
+
 // ── Chat con clientes ────────────────────────────────────────────────────────
 // Un cliente (sin cuenta) abre una conversación desde la página pública /chat
 // y el personal le responde desde la bandeja. Sin FK a Patient a propósito:

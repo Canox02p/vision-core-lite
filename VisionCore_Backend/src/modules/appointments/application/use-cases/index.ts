@@ -5,3 +5,4 @@ export * from './cancel-appointment';
 export * from './get-appointment';
 export * from './list-appointments';
 export * from './list-eligible-practitioners';
+export * from './public-booking';

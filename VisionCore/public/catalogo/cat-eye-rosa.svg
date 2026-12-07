@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360" role="img" aria-label="Armazón cat-eye rosa">
+  <title>Armazón cat-eye rosa</title>
+  <defs><radialGradient id="bg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1f4f8"/><stop offset="1" stop-color="#e3e8ef"/></radialGradient><linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset="1" stop-color="#dbe7f3" stop-opacity=".55"/></linearGradient></defs>
+  <rect width="480" height="360" fill="url(#bg)"/>
+  <ellipse cx="240" cy="268" rx="176" ry="13" fill="#0f172a" opacity=".07"/>
+  <g>
+    <path d="M 68 106 L 36 98" stroke="#cf6b93" stroke-width="8" stroke-linecap="round"/>
+    <path d="M 226,138 C 190,118 120,116 76,102 C 74,138 82,188 110,208 C 142,228 202,224 222,198 C 232,180 232,154 226,138 Z" fill="url(#lens)"/>
+    <path d="M 122,142 Q 146,128 176,134" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 116,162 Q 120,152 130,146" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 226,138 C 190,118 120,116 76,102 C 74,138 82,188 110,208 C 142,228 202,224 222,198 C 232,180 232,154 226,138 Z" fill="none" stroke="#cf6b93" stroke-width="12" stroke-linejoin="round"/>
+       <path d="M 226,138 C 190,118 120,116 76,102 C 74,138 82,188 110,208 C 142,228 202,224 222,198 C 232,180 232,154 226,138 Z" fill="none" stroke="#eba3bf" stroke-opacity=".35" stroke-width="1.6" transform="translate(0 -1.5)"/>
+    
+    <rect x="64" y="101" width="20" height="14" rx="4" fill="#cf6b93"/>
+    <g transform="translate(480 0) scale(-1 1)"><path d="M 68 106 L 36 98" stroke="#cf6b93" stroke-width="8" stroke-linecap="round"/>
+    <path d="M 226,138 C 190,118 120,116 76,102 C 74,138 82,188 110,208 C 142,228 202,224 222,198 C 232,180 232,154 226,138 Z" fill="url(#lens)"/>
+    <path d="M 122,142 Q 146,128 176,134" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 116,162 Q 120,152 130,146" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 226,138 C 190,118 120,116 76,102 C 74,138 82,188 110,208 C 142,228 202,224 222,198 C 232,180 232,154 226,138 Z" fill="none" stroke="#cf6b93" stroke-width="12" stroke-linejoin="round"/>
+       <path d="M 226,138 C 190,118 120,116 76,102 C 74,138 82,188 110,208 C 142,228 202,224 222,198 C 232,180 232,154 226,138 Z" fill="none" stroke="#eba3bf" stroke-opacity=".35" stroke-width="1.6" transform="translate(0 -1.5)"/>
+    
+    <rect x="64" y="101" width="20" height="14" rx="4" fill="#cf6b93"/></g>
+    <path d="M 226,152 Q 240,132 254,152" fill="none" stroke="#cf6b93" stroke-width="9" stroke-linecap="round"/>
+  </g>
+</svg>

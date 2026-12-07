@@ -37,6 +37,19 @@ export class PrismaPatientRepository implements PatientRepository {
         return rows.map(toDomain);
     }
 
+    async findActiveByPhoneDigits(lastDigits: string, limit: number): Promise<Patient[]> {
+        const matches = await this.prisma.$queryRaw<Array<{ id: string }>>`
+            SELECT id FROM "Patient"
+            WHERE "archivedAt" IS NULL
+              AND phone IS NOT NULL
+              AND right(regexp_replace(phone, '[^0-9]', '', 'g'), ${lastDigits.length}) = ${lastDigits}
+            ORDER BY "createdAt" ASC
+            LIMIT ${limit}`;
+        if (matches.length === 0) return [];
+        const rows = await this.prisma.patient.findMany({ where: { id: { in: matches.map(m => m.id) } }, orderBy: { createdAt: 'asc' } });
+        return rows.map(toDomain);
+    }
+
     async save(p: Patient): Promise<void> {
         const data = {
             name: p.name,

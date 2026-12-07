@@ -7,7 +7,7 @@
  */
 import 'dotenv/config';
 import bcrypt from 'bcrypt';
-import { PrismaClient, type AppointmentStatus } from '@prisma/client';
+import { PrismaClient, type AppointmentStatus, type CatalogCategory } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { addZonedDays, startOfZonedDay, zonedParts, zonedTimeToUtc } from '../src/shared/domain/zoned-time';
 
@@ -32,6 +32,53 @@ const PATIENTS = [
 ] as const;
 
 const REASONS = ['Examen de la vista', 'Revisión de graduación', 'Entrega de lentes', 'Adaptación de lentes de contacto', 'Seguimiento'];
+
+// Catálogo de demostración: marcas y modelos inventados. Las imágenes son
+// ilustraciones propias del frontend (VisionCore/public/catalogo/*.svg).
+type SeedItem = {
+    name: string; category: CatalogCategory; brand?: string; colors: string[]; price: number;
+    description: string; image: string; inStock?: boolean; active?: boolean;
+};
+const CATALOG: SeedItem[] = [
+    { name: 'Aria Redondo', category: 'FRAME', brand: 'Lumen', colors: ['Negro', 'Carey'], price: 1290, image: 'redondo-negro',
+        description: 'Armazón redondo de acetato, ligero y clásico. Ideal para uso diario.' },
+    { name: 'Piloto Clásico', category: 'FRAME', brand: 'Aeris', colors: ['Dorado', 'Plateado'], price: 1590, image: 'aviador-dorado',
+        description: 'Aviador metálico con doble puente y plaquetas ajustables.' },
+    { name: 'Gala Cat-Eye', category: 'FRAME', brand: 'Lumen', colors: ['Rojo', 'Rosa', 'Negro'], price: 1450, image: 'cat-eye-rojo',
+        description: 'Cat-eye de acetato con esquinas elevadas. Un toque retro y elegante.' },
+    { name: 'Oficina Rectangular', category: 'FRAME', brand: 'Norte', colors: ['Negro', 'Azul'], price: 990, image: 'rectangular-negro',
+        description: 'Rectangular de líneas rectas, cómodo para jornadas largas frente a la pantalla.' },
+    { name: 'Cristal Moderno', category: 'FRAME', brand: 'Norte', colors: ['Transparente', 'Gris'], price: 1090, image: 'rectangular-transparente',
+        description: 'Acetato translúcido de tendencia, discreto y muy ligero.' },
+    { name: 'Ligero Al Aire', category: 'FRAME', brand: 'Aeris', colors: ['Plateado', 'Dorado'], price: 2190, image: 'al-aire-plateado',
+        description: 'Sin aro, con puente y varillas de titanio: casi no se siente.' },
+    { name: 'Deportivo Pro', category: 'FRAME', brand: 'Vértice', colors: ['Negro', 'Azul'], price: 1190, image: 'deportivo-negro',
+        description: 'Envolvente de TR90, flexible y resistente a impactos. Acepta graduación.' },
+    { name: 'Mini Redondo Infantil', category: 'FRAME', brand: 'Lumen Kids', colors: ['Azul', 'Rosa'], price: 690, image: 'redondo-azul',
+        description: 'Para niñas y niños: bisagras flexibles y plaquetas suaves.' },
+    { name: 'Piloto Sol Polarizado', category: 'SUNGLASSES', brand: 'Aeris', colors: ['Dorado', 'Plateado'], price: 1890, image: 'aviador-sol-dorado',
+        description: 'Aviador con mica polarizada gris y protección UV400.' },
+    { name: 'Gala Sol', category: 'SUNGLASSES', brand: 'Lumen', colors: ['Carey', 'Negro'], price: 1590, image: 'cat-eye-sol-carey',
+        description: 'Cat-eye de sol con mica café degradada y protección UV400.' },
+    { name: 'Retro Sol Redondo', category: 'SUNGLASSES', brand: 'Aeris', colors: ['Dorado', 'Verde'], price: 1490, image: 'redondo-sol-verde',
+        description: 'Redondo metálico con mica verde clásica y protección UV400.' },
+    { name: 'Vértice Sol Deportivo', category: 'SUNGLASSES', brand: 'Vértice', colors: ['Negro'], price: 1390, image: 'deportivo-sol-negro', inStock: false,
+        description: 'Envolvente para correr o andar en bici. Mica oscura antiempañante.' },
+    { name: 'Mica antirreflejante', category: 'LENS', colors: ['Transparente'], price: 650, image: 'mica-antirreflejante',
+        description: 'Reduce reflejos y brillos de lámparas y faros. Precio por par, monofocal.' },
+    { name: 'Mica con filtro de luz azul', category: 'LENS', colors: ['Transparente'], price: 890, image: 'mica-luz-azul',
+        description: 'Filtra parte de la luz azul de pantallas; incluye antirreflejante. Precio por par.' },
+    { name: 'Mica fotocromática', category: 'LENS', colors: ['Gris', 'Café'], price: 1350, image: 'mica-fotocromatica',
+        description: 'Se oscurece con el sol y se aclara en interiores. Precio por par.' },
+    { name: 'Mica progresiva', category: 'LENS', colors: ['Transparente'], price: 2890, image: 'mica-progresiva',
+        description: 'Visión de lejos, intermedia y de cerca en una sola mica. Requiere examen.' },
+    { name: 'Lentes de contacto mensuales', category: 'CONTACT_LENS', brand: 'Hidra', colors: ['Transparente'], price: 790, image: 'lentes-contacto',
+        description: 'Caja con 6 lentes de hidrogel de silicona. Requieren graduación vigente.' },
+    { name: 'Lentes de contacto de color', category: 'CONTACT_LENS', brand: 'Hidra', colors: ['Azul', 'Verde', 'Miel'], price: 590, image: 'lentes-contacto-color',
+        description: 'Cambian el tono de tus ojos; con o sin graduación. Caja con 2 lentes.' },
+    { name: 'Edición Vintage 2025', category: 'FRAME', brand: 'Lumen', colors: ['Carey'], price: 1690, image: 'redondo-carey', active: false,
+        description: 'Modelo descontinuado (desactivado: no aparece en la página pública).' },
+];
 const pick = <T>(arr: readonly T[], i: number): T => arr[i % arr.length]!;
 const quarter = (min: number, max: number, seed: number) => Math.round((min + ((seed * 7919) % 1000) / 1000 * (max - min)) * 4) / 4;
 
@@ -43,6 +90,7 @@ async function main() {
     await prisma.patient.deleteMany();
     await prisma.user.deleteMany();
     await prisma.clinicSettings.deleteMany();
+    await prisma.catalogItem.deleteMany();
 
     await prisma.clinicSettings.create({
         data: { id: 'default', name: process.env.CLINIC_NAME || 'Óptica Demo', timezone: TZ, defaultAppointmentMinutes: 30, businessHours: BUSINESS_HOURS },
@@ -116,7 +164,15 @@ async function main() {
         }
     }
 
-    console.log(`Listo: 3 usuarios, ${patients.length} pacientes, 10 consultas y ${count} citas.`);
+    await prisma.catalogItem.createMany({
+        data: CATALOG.map(i => ({
+            name: i.name, category: i.category, brand: i.brand ?? null, colors: i.colors,
+            priceCents: Math.round(i.price * 100), description: i.description,
+            imageUrl: `/catalogo/${i.image}.svg`, inStock: i.inStock ?? true, active: i.active ?? true,
+        })),
+    });
+
+    console.log(`Listo: 3 usuarios, ${patients.length} pacientes, 10 consultas, ${count} citas y ${CATALOG.length} artículos del catálogo.`);
     console.log(`Contraseña de las 3 cuentas demo: ${DEMO_PASSWORD}`);
 }
 

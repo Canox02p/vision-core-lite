@@ -138,3 +138,9 @@ async function readJson(response: Response): Promise<unknown> {
 }
 
 export const defaultHttpClient = new HttpClient();
+
+/**
+ * Cliente para las rutas públicas (`/public/…`, `/clinic`): nunca manda el
+ * token del personal y un 401 no cierra ninguna sesión.
+ */
+export const publicHttpClient = new HttpClient(undefined, () => null, () => ({}), () => {});

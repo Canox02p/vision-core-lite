@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360" role="img" aria-label="Armazón deportivo negro">
+  <title>Armazón deportivo negro</title>
+  <defs><radialGradient id="bg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1f4f8"/><stop offset="1" stop-color="#e3e8ef"/></radialGradient><linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset="1" stop-color="#dbe7f3" stop-opacity=".55"/></linearGradient></defs>
+  <rect width="480" height="360" fill="url(#bg)"/>
+  <ellipse cx="240" cy="268" rx="176" ry="13" fill="#0f172a" opacity=".07"/>
+  <g>
+    <path d="M 56 126 L 24 118" stroke="#1f2430" stroke-width="10" stroke-linecap="round"/>
+    <path d="M 236,124 C 200,108 120,106 78,118 C 56,128 52,176 70,202 C 96,234 170,234 204,200 C 216,186 222,170 236,164 Z" fill="url(#lens)"/>
+    <path d="M 104,134 C 130,124 170,124 196,130" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 236,124 C 200,108 120,106 78,118 C 56,128 52,176 70,202 C 96,234 170,234 204,200 C 216,186 222,170 236,164 Z" fill="none" stroke="#1f2430" stroke-width="14" stroke-linejoin="round"/>
+       <path d="M 236,124 C 200,108 120,106 78,118 C 56,128 52,176 70,202 C 96,234 170,234 204,200 C 216,186 222,170 236,164 Z" fill="none" stroke="#454d5c" stroke-opacity=".35" stroke-width="1.6" transform="translate(0 -1.5)"/>
+    
+    <rect x="52" y="121" width="20" height="14" rx="4" fill="#1f2430"/>
+    <g transform="translate(480 0) scale(-1 1)"><path d="M 56 126 L 24 118" stroke="#1f2430" stroke-width="10" stroke-linecap="round"/>
+    <path d="M 236,124 C 200,108 120,106 78,118 C 56,128 52,176 70,202 C 96,234 170,234 204,200 C 216,186 222,170 236,164 Z" fill="url(#lens)"/>
+    <path d="M 104,134 C 130,124 170,124 196,130" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 236,124 C 200,108 120,106 78,118 C 56,128 52,176 70,202 C 96,234 170,234 204,200 C 216,186 222,170 236,164 Z" fill="none" stroke="#1f2430" stroke-width="14" stroke-linejoin="round"/>
+       <path d="M 236,124 C 200,108 120,106 78,118 C 56,128 52,176 70,202 C 96,234 170,234 204,200 C 216,186 222,170 236,164 Z" fill="none" stroke="#454d5c" stroke-opacity=".35" stroke-width="1.6" transform="translate(0 -1.5)"/>
+    
+    <rect x="52" y="121" width="20" height="14" rx="4" fill="#1f2430"/></g>
+    <path d="M 92,112 C 150,98 210,104 240,110" fill="none" stroke="#1f2430" stroke-width="11" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -28,6 +28,9 @@ const when = (iso: unknown) =>
 function describe(event: ActivityEvent): string | null {
   const who = event.actor?.name ?? 'Alguien';
   const patient = (event.data.patientName as string | null) ?? 'un paciente';
+  // Sin actor: lo pidió un visitante desde la página pública.
+  if (!event.actor && event.name === 'appointment.scheduled') return `Nueva cita solicitada desde la web: ${patient} · ${when(event.data.startsAt)}`;
+  if (!event.actor && event.name === 'patient.registered') return `Nuevo paciente registrado desde la web: ${patient}`;
   switch (event.name) {
     case 'appointment.scheduled': return `${who} agendó una cita: ${patient} · ${when(event.data.startsAt)}`;
     case 'appointment.updated': return event.data.previousStartsAt

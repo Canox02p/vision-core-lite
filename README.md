@@ -1,6 +1,7 @@
 # VisionCore Lite
 
 Sistema de gestión para **una sola clínica óptica**:
+- **página pública** en `/`: catálogo de armazones y lentes, cita en línea y chat flotante;
 - panel de inicio;
 - pacientes;
 - agenda de citas con calendario semanal;
@@ -8,6 +9,7 @@ Sistema de gestión para **una sola clínica óptica**:
 - consultas optométricas;
 - **comunicación en tiempo real** entre el personal;
 - **chat con clientes**: preguntan precios, citas u horarios y la clínica responde al instante;
+- **catálogo** administrable desde el panel;
 - integración opcional con Odoo.
 
 Es un MVP con fines académicos, escrito con **Clean Architecture** y principios
@@ -43,24 +45,31 @@ npm install
 npm run dev                   # http://localhost:3000
 ```
 
+- La página pública queda en `http://localhost:3000/`.
+- El personal entra por `http://localhost:3000/acceso` (no hay botón de acceso en la
+  página pública; también se llega con doble clic o pulsación larga sobre el
+  logotipo del pie de página).
+
 ### Cuentas de demostración
 
-Las crea `npm run seed`. Todas usan la contraseña `VisionLite2026!`.
+Las crea `npm run seed`, junto con 19 artículos ficticios del catálogo (uno
+desactivado). Todas usan la contraseña `VisionLite2026!`.
 
 | Correo | Rol | Puede |
 |---|---|---|
-| `admin@visioncore-lite.test` | Administrador | Todo, incluidos archivar pacientes y la configuración |
-| `optometrista@visioncore-lite.test` | Optometrista | Pacientes, agenda, consultas y mensajes |
-| `recepcion@visioncore-lite.test` | Recepción | Pacientes, agenda y mensajes (no ve consultas) |
+| `admin@visioncore-lite.test` | Administrador | Todo, incluidos archivar pacientes, la configuración y modificar el catálogo |
+| `optometrista@visioncore-lite.test` | Optometrista | Pacientes, agenda, consultas, mensajes y consultar el catálogo |
+| `recepcion@visioncore-lite.test` | Recepción | Pacientes, agenda, mensajes y consultar el catálogo (no ve consultas) |
 
 Todos los datos del seed son ficticios. **El seed borra la base antes de
 cargarlos**: úsalo solo con la base de `docker-compose.yml`.
 
 ### Probar el chat con clientes
 
-1. Entra como `recepcion@visioncore-lite.test` y abre **Mensajes**.
-2. En una ventana de incógnito abre `http://localhost:3000/chat`, escribe un
-   nombre y un teléfono y haz una pregunta.
+1. Entra como `recepcion@visioncore-lite.test` (en `/acceso`) y abre **Mensajes**.
+2. En una ventana de incógnito abre `http://localhost:3000/` y pulsa el botón
+   flotante del chat (o abre `/chat` a pantalla completa), escribe un nombre y
+   un teléfono y haz una pregunta.
 3. Escribe de un lado y observa el otro:
    - el mensaje llega al instante;
    - se ve "escribiendo…";
@@ -71,19 +80,41 @@ cargarlos**: úsalo solo con la base de `docker-compose.yml`.
 
 | Ruta | Quién | Qué hay |
 |---|---|---|
-| `/login` | Público | Inicio de sesión del personal |
-| `/chat` | **Público** | Chat del cliente con la clínica (sin cuenta) |
+| `/` | **Público** | Página de la óptica: catálogo con filtros, cita en línea y chat flotante |
+| `/chat` | **Público** | Chat del cliente con la clínica a pantalla completa (sin cuenta) |
+| `/acceso` | Público | Acceso del personal (saludo según la hora, solo correo y contraseña) |
+| `/login` | Público | Alias: redirige a `/acceso` |
 | `/app` | Personal | Panel de inicio |
 | `/app/pacientes` · `/app/pacientes/:id` | Personal | Lista y expediente (citas y consultas) |
 | `/app/agenda` | Personal | Agenda por día, semana o calendario por horas |
 | `/app/revisiones` | Personal | Revisiones pendientes |
 | `/app/consultas` | Personal clínico | Consultas optométricas |
 | `/app/mensajes` · `/app/mensajes/:id` | Personal | Bandeja del chat con clientes |
+| `/app/catalogo` | Personal | Catálogo: consulta (todos) y alta, edición, publicar/ocultar (administrador) |
 | `/app/tiempo-real` | Personal | Monitor de la conexión en tiempo real |
 | `/app/configuracion` | Administrador | Configuración de la clínica |
 
 ## Funcionalidad
 
+- **Página pública (`/`, sin cuenta):**
+  - catálogo ligero de armazones, lentes de sol, micas y lentes de contacto, con
+    modelo, colores, precio, disponibilidad (en existencia / bajo pedido) y
+    filtros por categoría, color y búsqueda;
+  - **agendar cita**: día → horario libre → nombre y teléfono. Los horarios
+    salen del servidor (horario de atención, duración por defecto y citas
+    existentes, sin traslapes) y la cita aparece al instante en la agenda del
+    personal como pendiente de confirmar;
+  - **chat flotante**: el mismo chat en tiempo real de `/chat` (mensajes al
+    instante, "escribiendo…", en línea / última vez, historial y palomitas);
+    cerrado, muestra cuántos mensajes faltan por leer;
+  - ninguna liga al panel: el personal entra por `/acceso`, o con doble clic o
+    pulsación larga sobre el logotipo del pie de página. Las rutas privadas sin
+    sesión llevan a `/acceso`.
+- **Catálogo (panel):** todo el personal lo consulta; solo el administrador da
+  de alta, edita precios y colores, y activa o desactiva (desactivar oculta el
+  artículo de la página pública sin borrarlo). Las imágenes son URL `https://…`
+  o ilustraciones propias incluidas en `VisionCore/public/catalogo/`; sin
+  imagen se usa una genérica de la categoría.
 - **Panel de inicio:**
   - citas de hoy y de la semana;
   - pacientes nuevos del mes;
@@ -109,12 +140,15 @@ cargarlos**: úsalo solo con la base de `docker-compose.yml`.
 - **Tiempo real (Socket.IO):**
   - la agenda, el panel y las listas se actualizan solos cuando otra persona
     hace un cambio;
+  - una cita pedida desde la página pública llega al instante con el aviso
+    "Nueva cita solicitada desde la web";
   - presencia: quién está conectado y si alguien edita la misma cita;
   - intercomunicador "Llegó" / "Que pase" con confirmación;
   - monitor `/app/tiempo-real` con latencia y bitácora de mensajes.
 - **Chat con clientes:**
-  - el cliente escribe desde `/chat` sin crear cuenta; solo deja nombre y
-    teléfono;
+  - el cliente escribe desde el chat flotante de la página pública o desde
+    `/chat`, sin crear cuenta; solo deja nombre y teléfono (es la misma
+    conversación en ambos);
   - cualquier persona del personal responde desde **Mensajes**;
   - mensajes al instante e historial por conversación;
   - "escribiendo…" de ambos lados;
@@ -172,7 +206,7 @@ VisionCore_Backend/src/
     http/                 error handler, validación, contexto de la petición
   modules/
     auth/ patients/ consultations/ appointments/ settings/
-    follow-ups/ dashboard/ realtime/ chat/ integrations/odoo/
+    follow-ups/ dashboard/ realtime/ chat/ catalog/ integrations/odoo/
       domain/             entidades, value objects, puertos de repositorio
       application/        casos de uso, DTOs, puertos que necesita
       infrastructure/     adaptadores (Prisma, bcrypt, JWT, JSON-RPC, Socket.IO…)
@@ -208,9 +242,11 @@ Reglas que sigue todo el código:
    entidades a través de un repositorio y devuelven vistas desde un *read
    model*. El panel y las revisiones pendientes son solo de lectura.
 5. **Cada módulo define sus propios puertos.** La agenda pide un
-   `OpeningHours` y el panel un `ClinicTimezone`. Un mismo objeto de
-   Configuración (`ClinicCalendar`) los satisface por su forma, así que ningún
-   módulo importa a otro.
+   `OpeningHours` y un `BookingCalendar`, y el panel un `ClinicTimezone`. Un
+   mismo objeto de Configuración (`ClinicCalendar`) los satisface por su forma,
+   así que ningún módulo importa a otro. Igual, la agenda pública pide un
+   `PatientRegistry` para ligar la solicitud a un expediente, y lo cumple el
+   `PatientContactRegistry` del módulo de pacientes.
 
 El frontend sigue la misma división por módulo (`domain`, `infrastructure`,
 `application` y `ui`). Los repositorios HTTP implementan interfaces del dominio
@@ -286,7 +322,11 @@ Todas las respuestas tienen la forma `{ status: 'success', data }` o
 
 Todas las rutas requieren `Authorization: Bearer <token>`, salvo:
 - `/api/health`, `/api/clinic` y `/api/auth/login`;
-- `POST /api/chat/sessions`.
+- `POST /api/chat/sessions`;
+- las de la página pública, `/api/public/*` (con límite de peticiones por IP).
+
+Contratos detallados de la página pública y del catálogo (cuerpos, reglas,
+errores y límites) en [`docs/API.md`](docs/API.md).
 
 Las rutas `/api/chat/me…` usan el token del cliente que entrega
 `POST /api/chat/sessions`.
@@ -295,7 +335,12 @@ Las rutas `/api/chat/me…` usan el token del cliente que entrega
 |---|---|---|
 | POST | `/api/auth/login` | Inicia sesión y devuelve token y usuario |
 | GET | `/api/auth/me` | Usuario de la sesión |
-| GET | `/api/clinic` | Nombre de la clínica (público) |
+| GET | `/api/clinic` | Nombre, zona horaria, duración por defecto y horario de atención (público) |
+| GET | `/api/public/catalog` | **Público.** Catálogo publicado (`?category=&color=&search=&maxPrice=`) con filtros disponibles |
+| GET | `/api/public/availability` | **Público.** Horarios libres de un día (`?date=AAAA-MM-DD`) |
+| POST | `/api/public/appointments` | **Público.** Solicitar una cita `{ name, phone, email?, date, time, reason? }` |
+| GET/POST | `/api/catalog` | Catálogo completo para el personal (`?search=`) / alta (solo administrador) |
+| GET/PATCH | `/api/catalog/:id` | Detalle / editar, activar o desactivar (solo administrador) |
 | GET | `/api/dashboard/summary` | Indicadores del panel de inicio |
 | GET/POST | `/api/patients` | Lista (`?search=`) / alta |
 | GET/PATCH | `/api/patients/:id` | Detalle / edición |

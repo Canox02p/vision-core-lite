@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360" role="img" aria-label="Lentes de sol aviador dorados">
+  <title>Lentes de sol aviador dorados</title>
+  <defs><radialGradient id="bg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1f4f8"/><stop offset="1" stop-color="#e3e8ef"/></radialGradient><linearGradient id="frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d98d"/><stop offset=".45" stop-color="#a87a22"/><stop offset=".7" stop-color="#c39a3f"/><stop offset="1" stop-color="#8a6218"/></linearGradient><linearGradient id="lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2430"/><stop offset=".6" stop-color="#2f3b4b"/><stop offset="1" stop-color="#55657a"/></linearGradient></defs>
+  <rect width="480" height="360" fill="url(#bg)"/>
+  <ellipse cx="240" cy="268" rx="176" ry="13" fill="#0f172a" opacity=".07"/>
+  <g>
+    <path d="M 76 130 L 44 122" stroke="url(#frame)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M 224,124 C 180,112 110,112 88,130 C 70,158 88,218 140,232 C 182,242 218,208 226,172 C 230,150 230,134 224,124 Z" fill="url(#lens)"/>
+    <path d="M 122,142 Q 146,128 176,134" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 116,162 Q 120,152 130,146" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 224,124 C 180,112 110,112 88,130 C 70,158 88,218 140,232 C 182,242 218,208 226,172 C 230,150 230,134 224,124 Z" fill="none" stroke="url(#frame)" stroke-width="6" stroke-linejoin="round"/>
+       <path d="M 224,124 C 180,112 110,112 88,130 C 70,158 88,218 140,232 C 182,242 218,208 226,172 C 230,150 230,134 224,124 Z" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.6" transform="translate(0 -1.5)"/>
+    <ellipse cx="216" cy="186" rx="6" ry="9" fill="#ffffff" fill-opacity=".75" stroke="#c8d2de" stroke-width="1.5"/>
+       <path d="M 220 162 L 218 178" stroke="url(#frame)" stroke-width="2.5"/>
+    <rect x="72" y="125" width="20" height="14" rx="4" fill="url(#frame)"/>
+    <g transform="translate(480 0) scale(-1 1)"><path d="M 76 130 L 44 122" stroke="url(#frame)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M 224,124 C 180,112 110,112 88,130 C 70,158 88,218 140,232 C 182,242 218,208 226,172 C 230,150 230,134 224,124 Z" fill="url(#lens)"/>
+    <path d="M 122,142 Q 146,128 176,134" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 116,162 Q 120,152 130,146" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 224,124 C 180,112 110,112 88,130 C 70,158 88,218 140,232 C 182,242 218,208 226,172 C 230,150 230,134 224,124 Z" fill="none" stroke="url(#frame)" stroke-width="6" stroke-linejoin="round"/>
+       <path d="M 224,124 C 180,112 110,112 88,130 C 70,158 88,218 140,232 C 182,242 218,208 226,172 C 230,150 230,134 224,124 Z" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.6" transform="translate(0 -1.5)"/>
+    <ellipse cx="216" cy="186" rx="6" ry="9" fill="#ffffff" fill-opacity=".75" stroke="#c8d2de" stroke-width="1.5"/>
+       <path d="M 220 162 L 218 178" stroke="url(#frame)" stroke-width="2.5"/>
+    <rect x="72" y="125" width="20" height="14" rx="4" fill="url(#frame)"/></g>
+    <path d="M 216,118 L 264,118 M 228,146 Q 240,128 252,146" fill="none" stroke="url(#frame)" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>

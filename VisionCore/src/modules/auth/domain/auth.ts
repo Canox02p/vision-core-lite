@@ -13,9 +13,15 @@ export interface Session {
   user: SessionUser;
 }
 
+/** Datos públicos de la clínica (GET /clinic): los usan el acceso y la página pública. */
 export interface ClinicInfo {
   name: string;
   odooEnabled: boolean;
+  /** Zona horaria IANA (las fechas de la agenda pública se calculan en ella). */
+  timezone?: string;
+  defaultAppointmentMinutes?: number;
+  /** 0 = domingo … 6 = sábado; null = cerrado. */
+  businessHours?: Array<{ open: string; close: string } | null>;
 }
 
 /** Puerto hacia el backend de autenticación. */

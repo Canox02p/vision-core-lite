@@ -22,10 +22,19 @@ export function createApp(env: AppEnv, modules: AppModules): Application {
         res.json({ status: 'success', data: { ok: true, realtime: modules.realtime.hub.stats(), chat: modules.chat.hub.stats() } });
     });
 
-    // Datos públicos de la instalación (nombre que muestra el login).
+    // Datos públicos de la instalación: nombre (acceso y página pública) y horario de atención.
     app.get('/api/clinic', asyncHandler(async (_req, res) => {
         const settings = await modules.clinicSettings.execute();
-        res.json({ status: 'success', data: { name: settings.name, odooEnabled: modules.odooEnabled } });
+        res.json({
+            status: 'success',
+            data: {
+                name: settings.name,
+                odooEnabled: modules.odooEnabled,
+                timezone: settings.timezone,
+                defaultAppointmentMinutes: settings.defaultAppointmentMinutes,
+                businessHours: settings.businessHours,
+            },
+        });
     }));
 
     // Frena la fuerza bruta sobre el login.
@@ -37,7 +46,10 @@ export function createApp(env: AppEnv, modules: AppModules): Application {
         message: { status: 'error', error: 'Demasiados intentos. Espera unos minutos.', code: 'TOO_MANY_ATTEMPTS' },
     }));
 
-    const { authenticate, routers } = modules;
+    const { authenticate, routers, publicRouters } = modules;
+    // Página pública (sin sesión): catálogo, horarios libres y solicitud de citas.
+    app.use('/api/public/catalog', publicRouters.catalog);
+    app.use('/api/public', publicRouters.booking);
     app.use('/api/auth', routers.auth);
     app.use('/api/patients', authenticate, routers.patients);
     app.use('/api/consultations', authenticate, routers.consultations);
@@ -45,6 +57,7 @@ export function createApp(env: AppEnv, modules: AppModules): Application {
     app.use('/api/settings', authenticate, routers.settings);
     app.use('/api/follow-ups', authenticate, routers.followUps);
     app.use('/api/dashboard', authenticate, routers.dashboard);
+    app.use('/api/catalog', authenticate, routers.catalog);
     // El chat mezcla rutas públicas (cliente) y del personal: cada ruta trae su autenticación.
     app.use('/api/chat', routers.chat);
 

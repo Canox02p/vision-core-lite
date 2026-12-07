@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360" role="img" aria-label="Mica progresiva">
+  <title>Mica progresiva</title>
+  <defs><radialGradient id="bg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1f4f8"/><stop offset="1" stop-color="#e3e8ef"/></radialGradient><linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset="1" stop-color="#dbe7f3" stop-opacity=".55"/></linearGradient><linearGradient id="zones" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfdbfe" stop-opacity=".15"/><stop offset=".55" stop-color="#93c5fd" stop-opacity=".25"/><stop offset="1" stop-color="#60a5fa" stop-opacity=".45"/></linearGradient></defs>
+  <rect width="480" height="360" fill="url(#bg)"/>
+  <ellipse cx="240" cy="282" rx="176" ry="13" fill="#0f172a" opacity=".07"/><circle cx="240" cy="168" r="100" fill="url(#lens)"/>
+  <circle cx="240" cy="168" r="100" fill="none" stroke="#b6c4d4" stroke-width="3"/>
+  <circle cx="240" cy="168" r="96" fill="none" stroke="#ffffff" stroke-opacity=".9" stroke-width="2"/>
+  <path d="M 178 112 Q 210 88 252 92" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="10" stroke-linecap="round"/>
+     <circle cx="240" cy="168" r="98" fill="url(#zones)"/>
+     <g fill="none" stroke="#3b82f6" stroke-width="3" stroke-dasharray="8 7" opacity=".7"><path d="M 152 150 Q 240 182 328 150"/><path d="M 170 208 Q 240 230 310 208"/></g>
+     <g font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e3a8a" text-anchor="middle" opacity=".75"><text x="240" y="126">LEJOS</text><text x="240" y="190">INTERMEDIO</text><text x="240" y="244">CERCA</text></g>
+</svg>

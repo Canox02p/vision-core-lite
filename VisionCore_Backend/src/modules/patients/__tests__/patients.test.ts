@@ -16,6 +16,8 @@ const repo = () => {
         rows,
         findById: async id => rows.get(id) ?? null,
         list: async () => [...rows.values()],
+        findActiveByPhoneDigits: async (digits, limit) => [...rows.values()]
+            .filter(p => !p.isArchived && (p.phone ?? '').replace(/\D/g, '').endsWith(digits)).slice(0, limit),
         save: async p => { rows.set(p.id, p); },
     };
     return r;

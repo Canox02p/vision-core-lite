@@ -234,7 +234,7 @@ export function ChatInboxView() {
             <div className="flex-1 flex flex-col items-center justify-center text-center p-8 text-slate-400 gap-2">
               <MessagesSquare size={36} aria-hidden="true" />
               <p className="font-bold text-slate-500 dark:text-slate-300">Selecciona una conversación</p>
-              <p className="text-sm max-w-xs">Los clientes escriben desde la página pública <code className="text-primary">/chat</code>; sus mensajes aparecen aquí al instante.</p>
+              <p className="text-sm max-w-xs">Los clientes escriben desde el chat de la página principal o desde <code className="text-primary">/chat</code>; sus mensajes aparecen aquí al instante.</p>
             </div>
           )}
         </section>

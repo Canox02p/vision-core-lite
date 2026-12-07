@@ -16,6 +16,7 @@ import { buildDashboardModule } from './modules/dashboard/dashboard.module';
 import type { GetClinicSettings } from './modules/settings/application/use-cases/settings-use-cases';
 import { buildRealtimeModule } from './modules/realtime/realtime.module';
 import { buildChatModule } from './modules/chat/chat.module';
+import { buildCatalogModule } from './modules/catalog/catalog.module';
 
 export interface AppModules {
     prisma: PrismaClient;
@@ -29,6 +30,12 @@ export interface AppModules {
         followUps: Router;
         dashboard: Router;
         chat: Router;
+        catalog: Router;
+    };
+    /** Rutas sin sesión (página pública), cada una con su límite por IP. */
+    publicRouters: {
+        catalog: Router;
+        booking: Router;
     };
     clinicSettings: GetClinicSettings;
     realtime: ReturnType<typeof buildRealtimeModule>;
@@ -51,9 +58,16 @@ export function buildModules(env: AppEnv): AppModules {
 
     const settings = buildSettingsModule({ prisma, clock, eventBus, defaults: { name: env.CLINIC_NAME, timezone: env.CLINIC_TIMEZONE } });
     const auth = buildAuthModule({ prisma, jwtSecret: env.JWT_SECRET });
-    const patients = buildPatientsModule({ prisma, clock, ids, eventBus });
+    const patients = buildPatientsModule({ prisma, clock, ids, eventBus, clinic: settings.calendar });
     const consultations = buildConsultationsModule({ prisma, clock, ids, eventBus });
-    const appointments = buildAppointmentsModule({ prisma, eventBus, clock, ids, openingHours: settings.calendar });
+    // La agenda pública usa el horario de Configuración y el registro de Pacientes por sus propios puertos.
+    const appointments = buildAppointmentsModule({
+        prisma, eventBus, clock, ids,
+        openingHours: settings.calendar,
+        bookingCalendar: settings.calendar,
+        patientRegistry: patients.contactRegistry,
+    });
+    const catalog = buildCatalogModule({ prisma, clock, ids, eventBus });
     const followUps = buildFollowUpsModule({ prisma, clock, clinic: settings.calendar });
     const dashboard = buildDashboardModule({ prisma, clock, clinic: settings.calendar, followUps: followUps.counter });
     // Tiempo real: escucha el mismo bus que los demás módulos y valida sesiones
@@ -90,6 +104,11 @@ export function buildModules(env: AppEnv): AppModules {
             followUps: followUps.router,
             dashboard: dashboard.router,
             chat: chat.router,
+            catalog: catalog.router,
+        },
+        publicRouters: {
+            catalog: catalog.publicRouter,
+            booking: appointments.publicRouter,
         },
         clinicSettings: settings.getSettings,
         realtime,

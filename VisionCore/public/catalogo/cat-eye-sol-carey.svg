@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360" role="img" aria-label="Lentes de sol cat-eye carey">
+  <title>Lentes de sol cat-eye carey</title>
+  <defs><radialGradient id="bg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1f4f8"/><stop offset="1" stop-color="#e3e8ef"/></radialGradient><pattern id="frame" width="34" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+      <rect width="34" height="26" fill="#7a4520"/>
+      <ellipse cx="8" cy="7" rx="7" ry="4" fill="#3d1f0b"/><ellipse cx="25" cy="17" rx="8" ry="5" fill="#45230c"/>
+      <ellipse cx="22" cy="5" rx="4" ry="2.5" fill="#b8742f"/><ellipse cx="6" cy="20" rx="5" ry="3" fill="#a9662a"/>
+      <ellipse cx="16" cy="12" rx="2.5" ry="1.6" fill="#d39a4e"/></pattern><linearGradient id="lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1c12"/><stop offset=".6" stop-color="#4a3222"/><stop offset="1" stop-color="#7a5a40"/></linearGradient></defs>
+  <rect width="480" height="360" fill="url(#bg)"/>
+  <ellipse cx="240" cy="268" rx="176" ry="13" fill="#0f172a" opacity=".07"/>
+  <g>
+    <path d="M 68 106 L 36 98" stroke="url(#frame)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M 226,138 C 190,118 120,116 76,102 C 74,138 82,188 110,208 C 142,228 202,224 222,198 C 232,180 232,154 226,138 Z" fill="url(#lens)"/>
+    <path d="M 122,142 Q 146,128 176,134" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 116,162 Q 120,152 130,146" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 226,138 C 190,118 120,116 76,102 C 74,138 82,188 110,208 C 142,228 202,224 222,198 C 232,180 232,154 226,138 Z" fill="none" stroke="url(#frame)" stroke-width="12" stroke-linejoin="round"/>
+       <path d="M 226,138 C 190,118 120,116 76,102 C 74,138 82,188 110,208 C 142,228 202,224 222,198 C 232,180 232,154 226,138 Z" fill="none" stroke="#c98a45" stroke-opacity=".35" stroke-width="1.6" transform="translate(0 -1.5)"/>
+    
+    <rect x="64" y="101" width="20" height="14" rx="4" fill="url(#frame)"/>
+    <g transform="translate(480 0) scale(-1 1)"><path d="M 68 106 L 36 98" stroke="url(#frame)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M 226,138 C 190,118 120,116 76,102 C 74,138 82,188 110,208 C 142,228 202,224 222,198 C 232,180 232,154 226,138 Z" fill="url(#lens)"/>
+    <path d="M 122,142 Q 146,128 176,134" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 116,162 Q 120,152 130,146" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 226,138 C 190,118 120,116 76,102 C 74,138 82,188 110,208 C 142,228 202,224 222,198 C 232,180 232,154 226,138 Z" fill="none" stroke="url(#frame)" stroke-width="12" stroke-linejoin="round"/>
+       <path d="M 226,138 C 190,118 120,116 76,102 C 74,138 82,188 110,208 C 142,228 202,224 222,198 C 232,180 232,154 226,138 Z" fill="none" stroke="#c98a45" stroke-opacity=".35" stroke-width="1.6" transform="translate(0 -1.5)"/>
+    
+    <rect x="64" y="101" width="20" height="14" rx="4" fill="url(#frame)"/></g>
+    <path d="M 226,152 Q 240,132 254,152" fill="none" stroke="url(#frame)" stroke-width="9" stroke-linecap="round"/>
+  </g>
+</svg>
